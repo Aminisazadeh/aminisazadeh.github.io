@@ -394,7 +394,7 @@ const layout = (width, height, pillarIndex, categoryIndex) => {
   const pillars = skillsData.map((group, i) => box(
     width * (i % 2 === 0 ? 0.25 : 0.75),
     height * (i < 2 ? 0.27 : 0.73),
-    labelWidth(group.pillar, 170, 236, 7.2), 64
+    labelWidth(group.pillar, 220, 270, 9), 64
   ))
   if (pillarIndex === null) return { center, pillars, categories: [], satellites: [] }
   const group = skillsData[pillarIndex]
@@ -496,7 +496,7 @@ const DesktopOrbit = () => {
 
   return (
     <div ref={canvas} data-orbit-stage
-      className='hidden xl:flex w-full h-[1000px] relative items-center justify-center rounded-full overflow-hidden'
+      className='hidden xl:flex w-full h-[1000px] relative items-center justify-center rounded-full'
       style={{ background: 'repeating-radial-gradient(rgba(var(--foreground-rgb), 0.15) 4px, transparent 8px, transparent 100px)' }}
       onMouseLeave={close}
       onClick={event => { if (event.target === event.currentTarget) close() }}
@@ -506,10 +506,12 @@ const DesktopOrbit = () => {
       }}
     >
       {width > 0 && <>
+        <div className='absolute inset-0 overflow-hidden pointer-events-none' aria-hidden="true">
         <AnimatePresence>
           {pillar !== null && <Orbit key={`pillar-ring-${pillar}`} center={pillars[pillar]} radiusX={250} radiusY={250} color="59,130,246" />}
           {active && <Orbit key={`category-ring-${pillar}-${category}`} center={active} radiusX={244} radiusY={126} color="239,68,68" />}
         </AnimatePresence>
+        </div>
         <div data-skill-center style={nodeStyle(center)}
           className='z-40 flex items-center justify-center rounded-full font-black bg-[rgb(var(--foreground-rgb))] text-[rgb(var(--background-start-rgb))] text-3xl shadow-2xl'>PHYSICS</div>
         {skillsData.map((group, i) => (
@@ -521,7 +523,7 @@ const DesktopOrbit = () => {
             aria-expanded={pillar === i}
             onMouseEnter={() => openPillar(i)} onFocus={() => openPillar(i)}
             onClick={() => openPillar(i)}
-            className='z-20 flex items-center justify-center rounded-full font-black bg-[rgb(var(--foreground-rgb))] text-[rgb(var(--background-start-rgb))] text-sm uppercase tracking-tighter shadow-2xl cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
+            className='z-20 flex items-center justify-center rounded-full font-black bg-[rgb(var(--foreground-rgb))] text-[rgb(var(--background-start-rgb))] text-sm uppercase tracking-tighter whitespace-nowrap shadow-2xl cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
           >{group.pillar}</motion.button>
         ))}
         <AnimatePresence>
