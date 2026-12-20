@@ -2,7 +2,7 @@ name: Build homepage preview (no deployment)
 on:
   push:
     branches: [preview-homepage-dec-2026]
-    paths: ['src/pages/index.js']
+    paths: ['src/pages/index.js', '.github/workflows/homepage-preview.yml']
 permissions:
   contents: read
 jobs:
@@ -42,9 +42,9 @@ jobs:
               await page.getByRole('link', {name:'Resume',exact:true}).first().waitFor({state:'visible'});
               await page.getByRole('link', {name:'Contact',exact:true}).first().waitFor({state:'visible'});
               await page.waitForTimeout(2500);
-              const hero = page.locator('main > div').first();
-              const heading = hero.locator('h1');
-              if ((await heading.innerText()).replace(/\s+/g,' ').trim().toLowerCase() !== 'bridging physics with intelligent design') throw new Error('Unexpected heading');
+              const hero = page.locator('div.max-w-6xl').filter({has:portrait}).first();
+              const heading = page.locator('h1').filter({hasText:/Bridging\s+Physics\s+with\s+Intelligent\s+Design/i}).first();
+              if ((await heading.textContent()).replace(/\s+/g,' ').trim().toLowerCase() !== 'bridging physics with intelligent design') throw new Error('Unexpected heading');
               const lineCount = await heading.locator('span').evaluateAll(spans => new Set(spans.map(s => Math.round(s.getBoundingClientRect().top))).size);
               console.log(name+' headline lines: '+lineCount);
               await page.screenshot({path:'preview/'+name+'.png',fullPage:false});
