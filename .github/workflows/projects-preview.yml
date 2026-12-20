@@ -1,0 +1,143 @@
+name: Build Projects preview (no deployment)
+on:
+  push:
+    branches: [preview-projects-contrast-dec-2026]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test responsive Projects page
+        run: |
+          mkdir -p preview
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory out >/tmp/projects-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('fs');
+          const source=fs.readFileSync('src/pages/projects.js','utf8');
+          const expected=[...source.matchAll(/<div id="([^"]+)" className="col-span-12">[\s\S]*?title="([^"]+)"[\s\S]*?summary=\{(\[[\s\S]*?\])\}[\s\S]*?tools=\{(\[[\s\S]*?\])\}[\s\S]*?link="([^"]+)"[\s\S]*?github="([^"]+)"/g)].map(m=>({id:m[1],title:m[2],summary:JSON.parse(m[3]),tools:JSON.parse(m[4]),link:m[5],github:m[6]}));
+          if(expected.length!==4)throw Error('Expected four divisions in source');
+          const viewports=[['mobile-small',320,720,'light'],['mobile',390,844,'light'],['tablet',768,1024,'light'],['small-desktop',1024,768,'light'],['laptop',1366,768,'light'],['desktop',1440,900,'light'],['wide-desktop',2560,1440,'light'],['desktop-dark',1440,900,'dark'],['mobile-dark',390,844,'dark'],['dark-over-light-system',1440,900,'dark','light'],['light-over-dark-system',390,844,'light','dark']];
+          const normalize=s=>s.trim().replace(/\s+/g,' ');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const report=[];
+            await Promise.all(viewports.map(async ([name,width,height,theme,system=theme])=>{
+              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,colorScheme:system});
+              if(system!==theme)await page.addInitScript(t=>localStorage.setItem('theme',t),theme);
+              const errors=[];
+              const result={name,width,height,theme,errors,issues:[],cards:0,topics:0,tools:0,images:0,links:0};
+              page.on('pageerror',e=>errors.push(e.message));
+              await page.goto('http://127.0.0.1:4173/projects.html',{waitUntil:'networkidle'});
+              await page.evaluate(()=>document.fonts.ready);
+              const heading=page.getByRole('heading',{name:/Insight\s+Transcends\s+Innovation/});
+              await heading.waitFor();
+              await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme);
+              await page.waitForTimeout(1500);
+              if(await page.locator('main article').count()!==4)result.issues.push('Unexpected card count');
+              for(const group of expected){
+                const card=page.locator('#'+group.id+' article');
+                await card.scrollIntoViewIfNeeded();
+                await page.waitForTimeout(650);
+                const img=card.locator('img');
+                try{await img.evaluate(e=>e.decode()); result.images++}catch(e){result.issues.push(group.id+': failed image decode')}
+                const title=await card.locator('h2').innerText();
+                if(normalize(title)!==group.title)result.issues.push(group.id+': title mismatch');
+                const topics=(await card.locator('li').allTextContents()).map(normalize);
+                const tools=(await card.locator('h3').locator('..').locator('span').allTextContents()).map(normalize);
+                if(JSON.stringify(topics)!==JSON.stringify(group.summary))result.issues.push(group.id+': topic mismatch');
+                if(JSON.stringify(tools)!==JSON.stringify(group.tools))result.issues.push(group.id+': tools mismatch');
+                result.topics+=topics.length;result.tools+=tools.length;
+                const links=await card.locator('a').evaluateAll(es=>es.map(e=>e.getAttribute('href')));
+                if(links.length!==4||links.filter(h=>h===group.link).length<(group.link===group.github?4:3)||!links.includes(group.github))result.issues.push(group.id+': changed project links '+JSON.stringify(links));
+                else result.links+=links.length;
+                const geometry=await card.evaluate(root=>{
+                  const bounds=root.getBoundingClientRect();
+                  const es=[...root.querySelectorAll('a,h2,h3,li,span,img')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);
+                  const issues=[];
+                  const label=e=>(e.tagName+': '+(e.innerText||e.getAttribute('alt')||e.getAttribute('href')||'')).slice(0,120);
+                  const list=es.map(e=>({e,r:e.getBoundingClientRect(),name:label(e)}));
+                  for(const {e,r,name} of list){
+                    if(r.left<bounds.left-2||r.right>bounds.right+2||r.top<bounds.top-2||r.bottom>bounds.bottom+2||r.left<-1||r.right>document.documentElement.clientWidth+1)issues.push('outside card '+name);
+                    if(e.tagName!=='IMG'&&e.scrollWidth>e.clientWidth+2&&getComputedStyle(e).display!=='inline')issues.push('horizontal text clipping '+name);
+                    if(['LI','H2','H3','SPAN'].includes(e.tagName)&&e.scrollHeight>e.clientHeight+2&&getComputedStyle(e).display!=='inline')issues.push('vertical text clipping '+name);
+                  }
+                  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+                    const a=list[i],b=list[j];
+                    if(a.e.contains(b.e)||b.e.contains(a.e))continue;
+                    const iw=Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left);
+                    const ih=Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top);
+                    if(iw>4&&ih>4)issues.push('overlap '+a.name+' / '+b.name);
+                  }
+                  const children=[...root.children].map(e=>({tag:e.tagName,rect:e.getBoundingClientRect().toJSON()}));
+                  const image=root.querySelector('img');
+                  return {issues,children,image:{width:image.naturalWidth,height:image.naturalHeight},display:getComputedStyle(root).flexDirection};
+                });
+                result.issues.push(...geometry.issues.map(x=>group.id+': '+x));
+                const contrast=await card.evaluate((root,theme)=>{
+                  const canvas=document.createElement('canvas'); canvas.width=canvas.height=1;
+                  const ctx=canvas.getContext('2d',{willReadFrequently:true});
+                  const rgb=color=>{ctx.clearRect(0,0,1,1);ctx.fillStyle='#ff00ff';ctx.fillStyle=color;ctx.fillRect(0,0,1,1);return [...ctx.getImageData(0,0,1,1).data];};
+                  const lum=c=>c.slice(0,3).map(v=>{v/=255;return v<=.04045?v/12.92:((v+.055)/1.055)**2.4}).reduce((s,v,i)=>s+v*[.2126,.7152,.0722][i],0);
+                  const ratio=(a,b)=>(Math.max(lum(a),lum(b))+.05)/(Math.min(lum(a),lum(b))+.05);
+                  const cs=getComputedStyle(root);
+                  const stops=['--tw-gradient-from','--tw-gradient-via','--tw-gradient-to'].map(v=>rgb(cs.getPropertyValue(v).trim()));
+                  const issues=[]; let min=Infinity, count=0;
+                  if(!cs.backgroundImage.includes('gradient'))issues.push('gradient missing');
+                  const heading=root.querySelector('h3');
+                  const label=root.querySelector('span');
+                  const badges=[...heading.parentElement.querySelectorAll('span')];
+                  const els=[...root.querySelectorAll('h2,h3,li'),...badges,...root.querySelectorAll('a')].filter(e=>e.textContent.trim()||e.querySelector('svg'));
+                  if(theme==='dark')els.push(label);
+                  for(const e of els){
+                    const style=getComputedStyle(e), fg=rgb(style.color);
+                    const bg=badges.includes(e)?[rgb(style.backgroundColor)]:e===heading?stops.map(c=>c.map(v=>v*.95)):stops;
+                    const value=Math.min(...bg.map(c=>ratio(fg,c)));
+                    min=Math.min(min,value);count++;
+                    if(value<4.5)issues.push('contrast '+value.toFixed(2)+' '+e.textContent.trim().slice(0,70));
+                    if(badges.includes(e)&&bg[0][3]!==255)issues.push('badge background not opaque');
+                  }
+                  return {issues,min:Number(min.toFixed(2)),count};
+                },theme);
+                result.issues.push(...contrast.issues.map(x=>group.id+': '+x));
+                result.contrastMin=Math.min(result.contrastMin??Infinity,contrast.min);
+                result.contrastChecks=(result.contrastChecks??0)+contrast.count;
+                if(width>=1024 && geometry.display!=='row')result.issues.push(group.id+': expected desktop alternating layout');
+                if(width<1024 && geometry.display==='row')result.issues.push(group.id+': expected mobile stacked layout');
+                if(geometry.children.length!==2)result.issues.push(group.id+': card layout structure changed');
+                await card.screenshot({path:'preview/'+name+'-'+group.id+'.png',animations:'disabled'});
+                result.cards++;
+              }
+              const pageGeometry=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,rects:[...document.querySelectorAll('main article')].map(e=>e.getBoundingClientRect().toJSON())}));
+              if(pageGeometry.scroll>pageGeometry.client+1)result.issues.push('Horizontal page overflow');
+              for(let i=1;i<pageGeometry.rects.length;i++)if(pageGeometry.rects[i].top<pageGeometry.rects[i-1].bottom-1)result.issues.push('Research cards overlap');
+              if(name==='desktop'||name==='mobile')await page.screenshot({path:'preview/'+name+'-full-projects.png',fullPage:true,animations:'disabled'});
+              report.push(result);
+              console.log(JSON.stringify(result));
+              fs.writeFileSync('preview/report.json',JSON.stringify(report,null,2));
+              await page.close();
+            }));
+            await browser.close();
+            if(report.length!==viewports.length||report.some(r=>r.errors.length||r.issues.length||r.cards!==4||r.topics!==49||r.tools!==92||r.images!==4||r.links!==16))process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Upload screenshots and test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: projects-preview
+          path: preview/
+          retention-days: 7
