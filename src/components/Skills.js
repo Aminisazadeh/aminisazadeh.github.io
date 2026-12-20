@@ -378,115 +378,173 @@ const skillsData = [
   }
 ]
 
-const Level3Skill = ({ name }) => (
+// Positions are relative to the measured canvas, not the viewport.
+const box = (x, y, width, height) => ({ x, y, width, height })
+const overlaps = (a, b, gap = 10) =>
+  Math.abs(a.x - b.x) < (a.width + b.width) / 2 + gap &&
+  Math.abs(a.y - b.y) < (a.height + b.height) / 2 + gap
+const labelWidth = (name, min, max, font) =>
+  Math.max(min, Math.min(max, Math.ceil(name.length * font + 28)))
+const inside = (b, width, height) =>
+  b.x - b.width / 2 >= 10 && b.x + b.width / 2 <= width - 10 &&
+  b.y - b.height / 2 >= 10 && b.y + b.height / 2 <= height - 10
+
+const layout = (width, height, pillarIndex, categoryIndex) => {
+  const center = box(width / 2, height / 2, 228, 144)
+  const pillars = skillsData.map((group, i) => box(
+    width * (i % 2 === 0 ? 0.25 : 0.75),
+    height * (i < 2 ? 0.27 : 0.73),
+    labelWidth(group.pillar, 220, 270, 9), 64
+  ))
+  if (pillarIndex === null) return { center, pillars, categories: [], satellites: [] }
+  const group = skillsData[pillarIndex]
+  const p = pillars[pillarIndex]
+  const dx = Math.min(190, width * 0.126)
+  const dy = 104
+  const categories = group.categories.map((c, i) => box(
+    p.x + (i % 2 === 0 ? -dx : dx),
+    p.y + (i < 2 ? -dy : dy),
+    labelWidth(c.name, 130, 224, 6.8), 40
+  ))
+  if (categoryIndex === null) return { center, pillars, categories, satellites: [] }
+  const active = categories[categoryIndex]
+  const skills = group.categories[categoryIndex].subSkills
+  const blocked = [center, ...pillars, ...categories]
+  const satellites = []
+  // Walk an ellipse around the active category. Where a badge would collide
+  // or leave the canvas, use the closest available angle on a nearby orbit.
+  const radii = [1, 1.25, 1.5, 1.8, 2.15, 2.5, 3, 3.5]
+  const angularDistance = (a, b) => Math.abs(Math.atan2(Math.sin(a - b), Math.cos(a - b)))
+  // Rotate the first desired point toward the available side of the canvas.
+  const offset = Math.atan2((height / 2 - active.y) / 160, (width / 2 - active.x) / 245)
+  skills.forEach((skill, index) => {
+    const desired = offset + index * 2 * Math.PI / skills.length
+    const w = labelWidth(skill.name, 100, 246, 6.2)
+    const h = 36
+    const candidates = []
+    radii.forEach(r => {
+      for (let j = 0; j < 72; j++) {
+        const theta = j * Math.PI / 36
+        const b = box(active.x + 244 * r * Math.cos(theta), active.y + 126 * r * Math.sin(theta), w, h)
+        if (inside(b, width, height) && !blocked.some(o => overlaps(b, o))) {
+          candidates.push({ b, score: angularDistance(theta, desired) * 1.5 + (r - 1) * 3 })
+        }
+      }
+    })
+    candidates.sort((a, b) => a.score - b.score)
+    if (candidates.length) {
+      const b = candidates[0].b
+      satellites.push(b)
+      blocked.push(b)
+    }
+  })
+  return { center, pillars, categories, satellites }
+}
+
+const nodeStyle = b => ({
+  position: 'absolute', left: b.x - b.width / 2, top: b.y - b.height / 2,
+  width: b.width, height: b.height
+})
+
+const Orbit = ({ center, radiusX, radiusY, color }) => (
+  <motion.div initial={{ opacity: 0, scale: 0 }} animate={{ opacity: 1, scale: 1 }}
+    exit={{ opacity: 0, scale: 0 }} transition={{ duration: 0.24 }} aria-hidden="true"
+    className="pointer-events-none absolute rounded-full"
+    style={{
+      ...nodeStyle(box(center.x, center.y, 2 * radiusX, 2 * radiusY)),
+      border: `3px solid rgba(${color},0.3)`,
+      background: `repeating-radial-gradient(ellipse, rgba(${color},0.10) 4px, transparent 8px, transparent 35px)`
+    }}
+  />
+)
+
+const Level3Skill = ({ name, position, origin }) => (
   <motion.div
-    initial={{ opacity: 0, scale: 0.92 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.18 }}
+    initial={{ opacity: 0, scale: 0, x: origin.x - position.x, y: origin.y - position.y }}
+    animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+    exit={{ opacity: 0, scale: 0 }} transition={{ duration: 0.3 }}
     data-skill-label
-    className='flex min-w-0 max-w-full items-center justify-center rounded-full bg-red-600 px-3 py-1.5 text-center text-[11px] font-bold leading-tight text-white shadow-lg break-words'
-  >
-    {name}
-  </motion.div>
+    style={nodeStyle(position)}
+    className='z-30 flex items-center justify-center rounded-full font-bold bg-red-600 text-white px-3 text-center text-[11px] leading-tight shadow-lg'
+  >{name}</motion.div>
 )
 
-const Level2Skill = ({ name, active, onSelect }) => (
-  <motion.button
-    type="button"
-    initial={{ opacity: 0, scale: 0.92 }}
-    animate={{ opacity: 1, scale: 1 }}
-    transition={{ duration: 0.18 }}
-    onMouseEnter={onSelect}
-    onFocus={onSelect}
-    onClick={onSelect}
-    aria-expanded={active}
-    data-skill-category
-    className='relative z-20 flex min-w-0 max-w-full items-center justify-center rounded-full bg-blue-600 px-3 py-2 text-center text-xs font-bold leading-tight text-white shadow-xl cursor-pointer break-words focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
-  >
-    {name}
-  </motion.button>
-)
-
-const Pillar = ({ name, categories }) => {
-  const [expanded, setExpanded] = useState(false)
-  const [active, setActive] = useState(null)
-
-  const close = () => {
-    setExpanded(false)
-    setActive(null)
+const DesktopOrbit = () => {
+  const canvas = React.useRef(null)
+  const [size, setSize] = useState({ width: 0, height: 1000 })
+  const [pillar, setPillar] = useState(null)
+  const [category, setCategory] = useState(null)
+  React.useEffect(() => {
+    const el = canvas.current
+    const observer = new ResizeObserver(([entry]) => {
+      const { width, height } = entry.contentRect
+      setSize({ width, height })
+    })
+    observer.observe(el)
+    return () => observer.disconnect()
+  }, [])
+  const { width, height } = size
+  const positions = React.useMemo(() => layout(width, height, pillar, category), [width, height, pillar, category])
+  const { center, pillars, categories, satellites } = positions
+  const close = () => { setPillar(null); setCategory(null) }
+  const openPillar = i => {
+    if (pillar !== i) { setPillar(i); setCategory(null) }
   }
-
-  const categoryRow = (start) => (
-    <div className='relative z-20 grid w-full max-w-[540px] grid-cols-2 items-center gap-2 mx-auto'>
-      {expanded && categories.slice(start, start + 2).map((category, index) => (
-        <Level2Skill
-          key={category.name}
-          name={category.name}
-          active={active === start + index}
-          onSelect={() => setActive(start + index)}
-        />
-      ))}
-    </div>
-  )
-
-  const skillRow = (top) => (
-    <div className={`relative z-10 flex min-h-0 w-full justify-center ${top ? 'items-end' : 'items-start'}`}>
-      {expanded && active !== null && (active < 2) === top && (
-        <div className='relative grid w-full max-w-[540px] grid-cols-2 gap-1.5'>
-          <div
-            aria-hidden="true"
-            className='pointer-events-none absolute left-1/2 top-1/2 -z-10 h-full w-[min(100%,320px)] -translate-x-1/2 -translate-y-1/2 rounded-full border-[3px] border-red-500/30'
-            style={{ background: 'repeating-radial-gradient(rgba(239,68,68,0.12) 4px, transparent 8px, transparent 35px)' }}
-          />
-          {categories[active].subSkills.map((skill) => (
-            <Level3Skill key={skill.name} name={skill.name} />
-          ))}
-        </div>
-      )}
-    </div>
-  )
+  const active = category === null ? null : categories[category]
+  const activeGroup = pillar === null ? null : skillsData[pillar]
+  const buttonClass = 'absolute flex items-center justify-center text-center rounded-full font-bold text-white shadow-xl cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
 
   return (
-    <div
-      className='relative grid h-full w-full min-w-0 max-w-[580px] mx-auto grid-rows-[minmax(0,1fr)_44px_72px_44px_minmax(0,1fr)] gap-1.5 p-1'
-      onMouseEnter={() => setExpanded(true)}
-      onMouseLeave={(event) => {
-        if (!event.currentTarget.contains(document.activeElement)) close()
-      }}
-      onFocusCapture={() => setExpanded(true)}
-      onBlurCapture={(event) => {
+    <div ref={canvas} data-orbit-stage
+      className='hidden xl:flex w-full h-[1000px] relative items-center justify-center rounded-full'
+      style={{ background: 'repeating-radial-gradient(rgba(var(--foreground-rgb), 0.15) 4px, transparent 8px, transparent 100px)' }}
+      onMouseLeave={close}
+      onClick={event => { if (event.target === event.currentTarget) close() }}
+      onKeyDown={event => { if (event.key === 'Escape') close() }}
+      onBlurCapture={event => {
         if (!event.currentTarget.contains(event.relatedTarget) && !event.currentTarget.matches(':hover')) close()
       }}
-      onKeyDown={(event) => { if (event.key === 'Escape') close() }}
     >
-      {expanded && (
-        <motion.div
-          initial={{ opacity: 0 }}
-          animate={{ opacity: 1 }}
-          aria-hidden="true"
-          className='pointer-events-none absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-[min(100%,500px)] aspect-square rounded-full border-[5px] border-blue-500/20'
-          style={{ background: 'repeating-radial-gradient(rgba(59,130,246,0.08) 5px, transparent 10px, transparent 60px)' }}
-        />
-      )}
-      {skillRow(true)}
-      {categoryRow(0)}
-      <div className='relative z-20 flex items-center justify-center'>
-        <motion.button
-          type="button"
-          initial={{ opacity: 0, scale: 0.85 }}
-          whileInView={{ opacity: 1, scale: 1 }}
-          viewport={{ once: true }}
-          transition={{ duration: 0.6 }}
-          aria-expanded={expanded}
-          data-skill-pillar
-          onClick={() => setExpanded(true)}
-          className='flex items-center justify-center rounded-full font-black bg-[rgb(var(--foreground-rgb))] text-[rgb(var(--background-start-rgb))] px-5 py-6 shadow-2xl cursor-pointer text-center text-sm uppercase tracking-tighter focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
-        >
-          {name}
-        </motion.button>
-      </div>
-      {categoryRow(2)}
-      {skillRow(false)}
+      {width > 0 && <>
+        <div className='absolute inset-0 overflow-hidden pointer-events-none' aria-hidden="true">
+        <AnimatePresence>
+          {pillar !== null && <Orbit key={`pillar-ring-${pillar}`} center={pillars[pillar]} radiusX={250} radiusY={250} color="59,130,246" />}
+          {active && <Orbit key={`category-ring-${pillar}-${category}`} center={active} radiusX={244} radiusY={126} color="239,68,68" />}
+        </AnimatePresence>
+        </div>
+        <div data-skill-center style={nodeStyle(center)}
+          className='z-40 flex items-center justify-center rounded-full font-black bg-[rgb(var(--foreground-rgb))] text-[rgb(var(--background-start-rgb))] text-3xl shadow-2xl'>PHYSICS</div>
+        {skillsData.map((group, i) => (
+          <motion.button type="button" key={group.pillar} data-skill-pillar
+            initial={{ x: center.x - pillars[i].x, y: center.y - pillars[i].y, opacity: 0 }}
+            whileInView={{ x: 0, y: 0, opacity: 1 }}
+            transition={{ duration: 1.2, ease: "easeOut" }} viewport={{ once: true }}
+            style={nodeStyle(pillars[i])}
+            aria-expanded={pillar === i}
+            onMouseEnter={() => openPillar(i)} onFocus={() => openPillar(i)}
+            onClick={() => openPillar(i)}
+            className='z-20 flex items-center justify-center rounded-full font-black bg-[rgb(var(--foreground-rgb))] text-[rgb(var(--background-start-rgb))] text-sm uppercase tracking-tighter whitespace-nowrap shadow-2xl cursor-pointer focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2'
+          >{group.pillar}</motion.button>
+        ))}
+        <AnimatePresence>
+          {activeGroup && activeGroup.categories.map((c, i) => (
+            <motion.button type="button" key={`${pillar}-${c.name}`} data-skill-category
+              initial={{ opacity: 0, scale: 0, x: pillars[pillar].x - categories[i].x, y: pillars[pillar].y - categories[i].y }}
+              animate={{ opacity: 1, scale: 1, x: 0, y: 0 }}
+              exit={{ opacity: 0, scale: 0 }} transition={{ duration: 0.27 }}
+              style={nodeStyle(categories[i])}
+              aria-expanded={category === i}
+              onMouseEnter={() => setCategory(i)} onFocus={() => setCategory(i)} onClick={() => setCategory(i)}
+              className={buttonClass + ' z-20 bg-blue-600 px-3 text-xs leading-tight'}
+            >{c.name}</motion.button>
+          ))}
+        </AnimatePresence>
+        <AnimatePresence>
+          {active && activeGroup.categories[category].subSkills.map((s, i) =>
+            satellites[i] && <Level3Skill key={`${pillar}-${category}-${s.name}`} name={s.name} position={satellites[i]} origin={active} />
+          )}
+        </AnimatePresence>
+      </>}
     </div>
   )
 }
@@ -541,43 +599,16 @@ const MobileSkillGroup = ({ pillar, categories }) => {
   )
 }
 
-const Skills = () => {
-  return (
-    <div className='w-full flex flex-col items-center justify-center py-2'>
-      <h2 className='font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mb-6 md:mb-10 w-full text-center'>
-        <AnimatedText text="Specialized Expertise" className='mb-4' />
-      </h2>
-
-      {/* Mobile / Tablet */}
-      <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-4 lg:hidden'>
-        {skillsData.map((group) => (
-          <MobileSkillGroup
-            key={group.pillar}
-            pillar={group.pillar}
-            categories={group.categories}
-          />
-        ))}
-      </div>
-
-      {/* Desktop */}
-      <div
-        className='hidden lg:flex w-full h-[1240px] xl:h-[1160px] relative items-center justify-center rounded-full'
-        style={{
-          background: `repeating-radial-gradient(rgba(var(--foreground-rgb), 0.15) 4px, transparent 8px, transparent 100px)`
-        }}
-      >
-        <motion.div className='flex items-center justify-center rounded-full font-black bg-[rgb(var(--foreground-rgb))] text-[rgb(var(--background-start-rgb))] p-10 xl:p-14 text-2xl xl:text-3xl shadow-2xl z-40'>
-          PHYSICS
-        </motion.div>
-
-        <div className='absolute inset-0 grid grid-cols-2 grid-rows-2 gap-x-16 gap-y-36'>
-          {skillsData.map((group) => (
-            <Pillar key={group.pillar} name={group.pillar} categories={group.categories} />
-          ))}
-        </div>
-      </div>
+const Skills = () => (
+  <div className='w-full flex flex-col items-center justify-center py-2'>
+    <h2 className='font-bold text-4xl sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl mb-6 md:mb-10 w-full text-center'>
+      <AnimatedText text="Specialized Expertise" className='mb-4' />
+    </h2>
+    <div className='w-full grid grid-cols-1 md:grid-cols-2 gap-4 xl:hidden'>
+      {skillsData.map(group => <MobileSkillGroup key={group.pillar} pillar={group.pillar} categories={group.categories} />)}
     </div>
-  )
-}
+    <DesktopOrbit />
+  </div>
+)
 
 export default Skills
