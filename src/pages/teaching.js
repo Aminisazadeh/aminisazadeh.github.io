@@ -99,9 +99,10 @@ const Teaching = () => {
               term="Jan. 2025 – May 2025"
               place="Mechanical Engineering Department, Texas A&M University"
               bullets={[
-                "Delivered lectures twice weekly and led instruction for undergraduate thermodynamics students.",
-                "Developed course materials including syllabus, quizzes, homework assignments, and exams.",
-                "Integrated EES, MATLAB, Simulink, and engineering datasets into course delivery.",
+                "Awarded the Graduate Lecturer Fellowship to teach undergraduate thermodynamics.",
+                "Delivered twice-weekly lectures and led instruction for 62 undergraduate students.",
+                "Developed course materials, including the syllabus, quizzes, homework assignments, and exams.",
+                "Led an EES problem-solving workshop and integrated MATLAB, Simulink, and engineering datasets into course delivery.",
                 "Used active-learning strategies, problem-based learning, and real-world engineering examples.",
                 "Mentored students during office hours and supported them through conceptual and computational challenges.",
                 "Collaborated with teaching assistants, graders, and faculty through regular course coordination."
