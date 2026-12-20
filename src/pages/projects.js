@@ -208,15 +208,17 @@ const projects = () => {
           <div className="grid grid-cols-12 gap-y-16 lg:gap-24">
             <div id="advanced-electronics" className="col-span-12">
               <FeaturedProject
-                title="Advanced Electronics (HHF)"
+                title="Advanced Electronics & Semiconductor Packaging"
                 img={proj_1}
                 summary={[
-                  "Reconfigurable Intelligent Surface (RIS) with ThermoMechanoSensing (TMS).",
-                  "Electronics Cooling Design with Reduced-Order Modeling (ROM).",
-                  "Thermal–Mechanical Modeling with computational fluid dynamics (CFD) and finite element analysis (FEA).",
-                  "Multiphase Micro/Nano-Channel Heat Sinks for high-heat-flux (HHF) electronics.",
-                  "Heat Sink Modeling with conjugate heat transfer (CHT).",
-                  "Multi-Scale Microchannel Heat Sink Analysis for data communication (Datacom) facilities."
+                  "Advanced semiconductor packaging research at Intel: capillary-driven flow under extreme confinement, analytical and integral reduced-order models, and epoxy dispensing experiments.",
+                  "Multiscale transport and interface modeling using lattice Boltzmann methods (LBM), surface-energy minimization, level-set tracking, and ALE moving meshes.",
+                  "ThermoMechanoSensing (TMS) for morphing microsurfaces, adaptive microchannel heat sinks, and sensing-to-actuation control.",
+                  "Transient heat conduction in evolving domains and monolithic conjugate heat transfer (CHT) modeling for stationary and migrating hotspots.",
+                  "Independent development of AminTopo: parallel, adjoint-based thermal-hydraulic topology optimization of heat sinks with volumetric heat generation, including Pareto trade-offs.",
+                  "Multiphase micro/nanochannel cooling for high-heat-flux (HHF) electronics and semiconductor packaging.",
+                  "Thermal–mechanical design using CFD and finite element analysis (FEA), CAD, design of experiments, and experimental validation.",
+                  "Multiscale microchannel heat sink analysis for data communication (Datacom) facilities."
                 ]}
                 tools={[
                   "OpenFOAM",
@@ -225,11 +227,22 @@ const projects = () => {
                   "ANSYS Mechanical",
                   "ANSYS Workbench",
                   "COMSOL",
+                  "FEniCSx/DOLFINx",
+                  "Palabos",
+                  "UT-LBM",
+                  "Surface Evolver",
+                  "PETSc",
+                  "MPI",
+                  "JAX",
                   "MATLAB",
                   "Python",
+                  "C++",
                   "Julia",
                   "Simulink",
                   "EES",
+                  "SolidWorks",
+                  "CATIA",
+                  "AutoCAD",
                   "SpaceClaim",
                   "DesignModeler",
                   "ANSYS Meshing",
