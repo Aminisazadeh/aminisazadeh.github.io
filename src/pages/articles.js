@@ -44,7 +44,7 @@ const MovingImg = ({ title, img, link }) => {
 
   return (
     <Link href={link} target="_blank" onMouseMove={handleMouse} onMouseLeave={handleMouseLeave}>
-      <h2 className='capitalize text-xl font-semibold hover:underline'>{title}</h2>
+      <h2 className='capitalize text-xl font-semibold hover:underline max-sm:[overflow-wrap:anywhere]'>{title}</h2>
       <FramerImage
         style={{ x: x, y: y }}
         initial={{ opacity: 0 }}
@@ -68,17 +68,17 @@ const Article = ({ img, title, publisher, date, link, abstract }) => {
       viewport={{ once: true }}
       className='relative w-full p-4 py-6 my-4 rounded-xl bg-light text-dark first:mt-0 border border-solid border-dark border-r-4 border-b-4'
     >
-      <div className='flex items-start justify-between gap-6'>
-        <div className='flex-1 min-w-0'>
+      <div className='flex flex-col items-start gap-2 sm:flex-row sm:justify-between sm:gap-6'>
+        <div className='w-full min-w-0 sm:w-auto sm:flex-1'>
           <MovingImg title={title} img={img} link={link} />
           {publisher && (
-            <p className='mt-2 text-base text-dark/70'>
+            <p className='mt-2 text-base text-dark/70 max-sm:[overflow-wrap:anywhere]'>
               {publisher}
             </p>
           )}
         </div>
 
-        <span className='text-pink-300 font-semibold pl-4 shrink-0 whitespace-nowrap self-start'>
+        <span className='text-pink-300 font-semibold sm:pl-4 shrink-0 whitespace-nowrap self-start'>
           {date}
         </span>
       </div>
@@ -133,7 +133,7 @@ const FeaturedArticle = ({ img, title, time, summary, link }) => {
 
       <div className="flex flex-col flex-1 mt-4 items-center text-center">
         <Link href={link} target="_blank">
-          <h2 className='capitalize text-2xl font-bold my-2 hover:underline'>
+          <h2 className='capitalize text-2xl font-bold my-2 hover:underline max-sm:[overflow-wrap:anywhere]'>
             {title}
           </h2>
         </Link>
