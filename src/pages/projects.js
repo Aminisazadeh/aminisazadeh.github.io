@@ -362,14 +362,16 @@ const projects = () => {
                 title="Machine Learning and AI"
                 img={proj_4}
                 summary={[
-                  "Physics-Informed Neural Networks (PINNs) for deformable-particle dynamics.",
-                  "Machine-Learning (ML)-based building energy modeling.",
-                  "Artificial Intelligence (AI) and Machine Learning (ML) methods.",
+                  "Physics-informed neural networks (PINNs) for deformable-particle dynamics and two-phase micro/nanochannel cooling.",
+                  "Surrogate and reduced-order modeling for physics-based engineering analysis and design.",
+                  "Machine learning and ensemble deep learning for building energy modeling, thermal and power load prediction using mission-critical data (99% reported prediction accuracy on evaluated data in the Berkeley Lab collaboration).",
+                  "Statistical data analysis, time-series prediction, and fault detection and diagnosis (FDD) for mission-critical building systems.",
+                  "Scientific computing and intelligent engineering design integrating numerical physics, optimization, and automatic differentiation.",
+                  "Parallel scientific computing, sensitivity analysis, and workflow automation supporting independently developed engineering optimization tools.",
                   "Planning Domain Definition Language (PDDL)-based automated planning.",
-                  "Bayesian Network modeling and probabilistic inference.",
-                  "Monte Carlo (MC)-based computational intelligence.",
-                  "Deep Learning (DL) for dynamic hand-gesture recognition.",
-                  "Bayesian Statistics for probabilistic modeling.",
+                  "Bayesian networks, Bayesian statistics, and probabilistic inference.",
+                  "Monte Carlo methods for statistical analysis and uncertainty quantification.",
+                  "Deep learning for dynamic hand-gesture recognition using recurrent neural networks (LSTM).",
                   "Quantum algorithms for network-flow optimization.",
                   "Quantum Fourier Transform (QFT)-based algorithm development."
                 ]}
@@ -386,7 +388,14 @@ const projects = () => {
                   "Bayesian Networks",
                   "Monte Carlo Methods",
                   "PINNs",
-                  "LSTM"
+                  "LSTM",
+                  "scikit-learn",
+                  "TensorFlow/Keras",
+                  "JAX",
+                  "PETSc",
+                  "MPI",
+                  "C++",
+                  "Shell/Bash"
                 ]}
                 link="/"
                 github="/"
