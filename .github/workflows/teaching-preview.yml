@@ -1,0 +1,119 @@
+name: Build Teaching preview (no deployment)
+on:
+  push:
+    branches: [preview-teaching-dec-2026]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test responsive Teaching page
+        run: |
+          mkdir -p preview
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory out >/tmp/teaching-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('fs');
+          const source=fs.readFileSync('src/pages/teaching.js','utf8');
+          const expected=[...source.matchAll(/<TeachingCard\s+course="([^"]+)"\s+role="([^"]+)"\s+term="([^"]+)"\s+place="([^"]+)"\s+bullets=\{(\[[\s\S]*?\])\}/g)].map(m=>({course:m[1],role:m[2],term:m[3],place:m[4],bullets:JSON.parse(m[5])}));
+          if(expected.length!==3||expected[0].bullets.length!==7)throw Error('Unexpected teaching data');
+          const viewports=[['mobile-small',320,720,'light'],['mobile',390,844,'light'],['tablet',768,1024,'light'],['small-desktop',1024,768,'light'],['laptop',1366,768,'light'],['desktop',1440,900,'light'],['wide-desktop',2560,1440,'light'],['mobile-dark',390,844,'dark'],['desktop-dark',1440,900,'dark'],['dark-over-light-system',1440,900,'dark','light'],['light-over-dark-system',390,844,'light','dark']];
+          const norm=s=>s.trim().replace(/\s+/g,' ');
+          (async()=>{
+            const browser=await chromium.launch({headless:true});
+            const report=[];
+            await Promise.all(viewports.map(async ([name,width,height,theme,system=theme])=>{
+              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,colorScheme:system});
+              const errors=[],issues=[];
+              const result={name,width,height,theme,errors,issues,sections:0,cards:0,teachingBullets:0,methodBullets:0,mentorshipBullets:0,tools:0};
+              page.on('pageerror',e=>errors.push(e.message));
+              if(system!==theme)await page.addInitScript(t=>localStorage.setItem('theme',t),theme);
+              await page.goto('http://127.0.0.1:4173/teaching.html',{waitUntil:'networkidle'});
+              await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme);
+              await page.getByRole('heading',{name:/Teaching\s+Shapes\s+Engineers/}).waitFor();
+              await page.evaluate(()=>document.fonts.ready);
+              await page.waitForTimeout(1300);
+              const sections=page.locator('main section');
+              result.sections=await sections.count();
+              if(result.sections!==5)issues.push('Section count: '+result.sections);
+              const cards=page.locator('main article');
+              result.cards=await cards.count();
+              if(result.cards!==3)issues.push('Course card count');
+              for(let i=0;i<expected.length;i++){
+                const card=cards.nth(i), e=expected[i];
+                await card.scrollIntoViewIfNeeded();await page.waitForTimeout(600);
+                if(norm(await card.locator('h2').innerText())!==e.course)issues.push('Course title mismatch');
+                const text=norm(await card.innerText());
+                for(const val of [e.role,e.term,e.place])if(!text.includes(val))issues.push('Missing '+val);
+                const bullets=(await card.locator('li').allTextContents()).map(norm);
+                if(JSON.stringify(bullets)!==JSON.stringify(e.bullets))issues.push('Bullet mismatch for '+e.course);
+                result.teachingBullets+=bullets.length;
+              }
+              for(let i=0;i<result.sections;i++){
+                const sec=sections.nth(i);
+                await sec.scrollIntoViewIfNeeded();await page.waitForTimeout(650);
+                const layout=await sec.evaluate(root=>{
+                  const bounds=root.getBoundingClientRect(), issues=[];
+                  const es=[...root.querySelectorAll('h2,h3,p,li,span,article')].filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0);
+                  const list=es.map(e=>({e,r:e.getBoundingClientRect(),name:e.tagName+' '+e.textContent.trim().slice(0,80)}));
+                  for(const {e,r,name} of list){
+                    if(r.left<bounds.left-2||r.right>bounds.right+2||r.top<bounds.top-2||r.bottom>bounds.bottom+2||r.left<-1||r.right>document.documentElement.clientWidth+1)issues.push('outside section '+name);
+                    if(getComputedStyle(e).display!=='inline'&&(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2))issues.push('clipping '+name);
+                  }
+                  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){
+                    const a=list[i],b=list[j];
+                    if(a.e.contains(b.e)||b.e.contains(a.e))continue;
+                    if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>4&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>4)issues.push('overlap '+a.name+' / '+b.name);
+                  }
+                  for(const card of root.querySelectorAll('article')){
+                    const header=card.firstElementChild, [left,right]=header.children;
+                    const a=left.getBoundingClientRect(),b=right.getBoundingClientRect(),r=card.getBoundingClientRect();
+                    if(Math.min(a.right,b.right)-Math.max(a.left,b.left)>3&&Math.min(a.bottom,b.bottom)-Math.max(a.top,b.top)>3)issues.push('Course header overlaps term');
+                    for(const x of [a,b])if(x.left<r.left-2||x.right>r.right+2)issues.push('Course header outside card');
+                    if(left.scrollWidth>left.clientWidth+2||right.scrollWidth>right.clientWidth+2)issues.push('Course header clipping');
+                  }
+                  return issues;
+                });
+                issues.push(...layout.map(x=>'section '+(i+1)+': '+x));
+                if(i===3){
+                  const info=sec.locator('h3');
+                  if(await info.count()!==2)issues.push('Info blocks missing');
+                  result.methodBullets=await info.nth(0).locator('..').locator('li').count();
+                  result.mentorshipBullets=await info.nth(1).locator('..').locator('li').count();
+                  const grid=await sec.locator('h3').nth(0).locator('../..').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+                  if(grid!==(width>=1024?2:1))issues.push('Methods grid changed');
+                }
+                if(i===4)result.tools=await sec.locator('span').count();
+                if(i===1||name==='desktop'||name==='mobile'||name==='desktop-dark')await sec.screenshot({path:'preview/'+name+'-section-'+(i+1)+'.png',animations:'disabled'});
+              }
+              const pageGeom=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,rects:[...document.querySelectorAll('main section')].map(x=>x.getBoundingClientRect().toJSON())}));
+              if(pageGeom.scroll>pageGeom.client+1)issues.push('Page overflow');
+              for(let i=1;i<pageGeom.rects.length;i++)if(pageGeom.rects[i].top<pageGeom.rects[i-1].bottom-1)issues.push('Sections overlap');
+              if(name==='desktop'||name==='mobile'||name==='desktop-dark')await page.screenshot({path:'preview/'+name+'-full-teaching.png',fullPage:true,animations:'disabled'});
+              report.push(result);console.log(JSON.stringify(result));fs.writeFileSync('preview/report.json',JSON.stringify(report,null,2));
+              await page.close();
+            }));
+            await browser.close();
+            if(report.length!==viewports.length||report.some(r=>r.errors.length||r.issues.length||r.sections!==5||r.cards!==3||r.teachingBullets!==13||r.methodBullets!==5||r.mentorshipBullets!==4||r.tools!==9))process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Upload screenshots and test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: teaching-preview
+          path: preview/
+          retention-days: 7
