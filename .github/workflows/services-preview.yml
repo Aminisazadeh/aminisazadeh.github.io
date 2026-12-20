@@ -1,0 +1,105 @@
+name: Build Services preview (no deployment)
+on:
+  push:
+    branches: [preview-services-dec-2026]
+permissions:
+  contents: read
+jobs:
+  preview:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      - name: Install browser test tools
+        run: |
+          npm install --no-save --package-lock=false playwright
+          npx playwright install --with-deps chromium
+      - name: Test responsive Services page
+        run: |
+          mkdir -p preview
+          python3 -m http.server 4173 --bind 127.0.0.1 --directory out >/tmp/services-server.log 2>&1 &
+          node <<'JS'
+          const {chromium}=require('playwright');
+          const fs=require('fs');
+          const source=fs.readFileSync('src/pages/service.js','utf8');
+          const stats=[...source.matchAll(/<StatCard number="([^"]+)" label="([^"]+)"\s*\/>/g)].map(m=>[m[1],m[2]]);
+          const pillars=[...source.matchAll(/<PillarCard\s+title="([^"]+)"[\s\S]*?items=\{(\[[\s\S]*?\])\}/g)].map(m=>({title:m[1],items:JSON.parse(m[2])}));
+          const collabs=[...source.matchAll(/<CollaborationCard\s+org="([^"]+)"\s+role="([^"]+)"\s+location="([^"]+)"[\s\S]*?points=\{(\[[\s\S]*?\])\}/g)].map(m=>({org:m[1],role:m[2],location:m[3],points:JSON.parse(m[4])}));
+          if(stats.length!==3||pillars.length!==3||collabs.length!==2)throw Error('Unexpected source structure');
+          const viewports=[['mobile-small',320,720,'light'],['mobile',390,844,'light'],['tablet',768,1024,'light'],['small-desktop',1024,768,'light'],['laptop',1366,768,'light'],['desktop',1440,900,'light'],['wide-desktop',2560,1440,'light'],['desktop-dark',1440,900,'dark'],['mobile-dark',390,844,'dark'],['dark-over-light-system',1440,900,'dark','light'],['light-over-dark-system',390,844,'light','dark']];
+          const norm=s=>s.trim().replace(/\s+/g,' ');
+          (async()=>{
+            const browser=await chromium.launch({headless:true}); const report=[];
+            await Promise.all(viewports.map(async ([name,width,height,theme,system=theme])=>{
+              const page=await browser.newPage({viewport:{width,height},deviceScaleFactor:1,colorScheme:system});
+              const errors=[],issues=[],result={name,width,height,theme,errors,issues,sections:0,stats:0,pillars:0,collaborations:0,pillarItems:0,collaborationItems:0,themeWarnings:[]};
+              page.on('pageerror',e=>errors.push(e.message));
+              if(system!==theme)await page.addInitScript(t=>localStorage.setItem('theme',t),theme);
+              await page.goto('http://127.0.0.1:4173/service.html',{waitUntil:'networkidle'});
+              await page.waitForFunction(t=>document.documentElement.classList.contains(t),theme);
+              await page.getByRole('heading',{name:/Leadership\s+Beyond\s+Research/}).waitFor();
+              await page.evaluate(()=>document.fonts.ready);await page.waitForTimeout(1300);
+              const sections=page.locator('main section');result.sections=await sections.count();
+              if(result.sections!==5)issues.push('Section count');
+              const statCards=sections.nth(1).locator(':scope > div > div');result.stats=await statCards.count();
+              for(let i=0;i<stats.length;i++){const text=norm(await statCards.nth(i).innerText());if(text!==stats[i].join(' '))issues.push('Stat mismatch '+text);}
+              const pillarCards=sections.nth(2).locator(':scope > div > div');result.pillars=await pillarCards.count();
+              for(let i=0;i<pillars.length;i++){const card=pillarCards.nth(i);const title=norm(await card.locator('h2').innerText());const items=(await card.locator('li').allTextContents()).map(norm);if(title!==pillars[i].title||JSON.stringify(items)!==JSON.stringify(pillars[i].items))issues.push('Pillar mismatch '+title);result.pillarItems+=items.length;}
+              const collaborationCards=sections.nth(3).locator('article');result.collaborations=await collaborationCards.count();
+              for(let i=0;i<collabs.length;i++){const card=collaborationCards.nth(i),c=collabs[i];if(norm(await card.locator('h3').innerText())!==c.org)issues.push('Collaboration title mismatch');const t=norm(await card.innerText());for(const val of [c.role,c.location])if(!t.includes(val))issues.push('Missing '+val);const pts=(await card.locator('li').allTextContents()).map(norm);if(JSON.stringify(pts)!==JSON.stringify(c.points))issues.push('Collaboration detail mismatch '+c.org);result.collaborationItems+=pts.length;}
+              for(let i=0;i<result.sections;i++){
+                const sec=sections.nth(i);await sec.scrollIntoViewIfNeeded();await page.waitForTimeout(750);
+                // Scroll every animated card into view so long mobile sections render completely.
+                if(i===1||i===2||i===3){const cards=i===1?statCards:i===2?pillarCards:collaborationCards;for(let j=0;j<await cards.count();j++){await cards.nth(j).scrollIntoViewIfNeeded();await page.waitForTimeout(650);}}
+                const geometry=await sec.evaluate((root,index)=>{
+                  const bounds=root.getBoundingClientRect(),issues=[];
+                  const elements=[...root.querySelectorAll('h2,h3,p,li,article')];
+                  if(index===1)elements.push(...root.querySelectorAll(':scope > div > div, :scope > div > div > div'));
+                  if(index===2)elements.push(...root.querySelectorAll(':scope > div > div'));
+                  const list=elements.filter(e=>e.getBoundingClientRect().width>0&&e.getBoundingClientRect().height>0).map(e=>({e,r:e.getBoundingClientRect(),name:e.tagName+' '+e.textContent.trim().slice(0,80)}));
+                  for(const {e,r,name} of list){
+                    if(r.left<bounds.left-2||r.right>bounds.right+2||r.top<bounds.top-2||r.bottom>bounds.bottom+2||r.left<-1||r.right>document.documentElement.clientWidth+1)issues.push('outside section '+name);
+                    if(e.scrollWidth>e.clientWidth+2||e.scrollHeight>e.clientHeight+2)issues.push('clipping '+name);
+                    const card=e.closest('article')||(index===2?e.closest('section > div > div'):null);
+                    if(card&&card!==e){const c=card.getBoundingClientRect();if(r.left<c.left-2||r.right>c.right+2||r.top<c.top-2||r.bottom>c.bottom+2)issues.push('outside card '+name);}
+                  }
+                  for(let i=0;i<list.length;i++)for(let j=i+1;j<list.length;j++){const a=list[i],b=list[j];if(a.e===b.e||a.e.contains(b.e)||b.e.contains(a.e))continue;if(Math.min(a.r.right,b.r.right)-Math.max(a.r.left,b.r.left)>4&&Math.min(a.r.bottom,b.r.bottom)-Math.max(a.r.top,b.r.top)>4)issues.push('overlap '+a.name+' / '+b.name);}
+                  return issues;
+                },i);
+                issues.push(...geometry.map(x=>'section '+(i+1)+': '+x));
+                if(i===2||i===3){
+                  const cards=i===2?pillarCards:collaborationCards;
+                  const cols=await cards.first().locator('..').evaluate(e=>getComputedStyle(e).gridTemplateColumns.split(' ').length);
+                  if(cols!==(width>=1024?(i===2?3:2):1))issues.push('Unexpected responsive grid');
+                  for(let j=0;j<await cards.count();j++){
+                    const card=cards.nth(j);
+                    const colors=await card.evaluate(e=>{const cs=getComputedStyle(e),li=e.querySelector('li'),lc=getComputedStyle(li);return{gradient:cs.backgroundImage,text:lc.color,bg:lc.backgroundColor}});
+                    result.themeWarnings.push({section:i+1,card:j,...colors});
+                    await card.screenshot({path:'preview/'+name+'-group-'+i+'-card-'+j+'.png',animations:'disabled'});
+                  }
+                }
+                if(name==='desktop'||name==='mobile'||name==='desktop-dark')await sec.screenshot({path:'preview/'+name+'-section-'+i+'.png',animations:'disabled'});
+              }
+              const pageGeom=await page.evaluate(()=>({scroll:document.documentElement.scrollWidth,client:document.documentElement.clientWidth,rects:[...document.querySelectorAll('main section')].map(e=>e.getBoundingClientRect().toJSON())}));
+              if(pageGeom.scroll>pageGeom.client+1)issues.push('Horizontal page overflow');
+              for(let i=1;i<pageGeom.rects.length;i++)if(pageGeom.rects[i].top<pageGeom.rects[i-1].bottom-1)issues.push('Sections overlap');
+              if(name==='desktop'||name==='mobile'||name==='desktop-dark')await page.screenshot({path:'preview/'+name+'-full-services.png',fullPage:true,animations:'disabled'});
+              report.push(result);console.log(JSON.stringify({...result,themeWarnings:undefined}));fs.writeFileSync('preview/report.json',JSON.stringify(report,null,2));await page.close();
+            }));
+            await browser.close();
+            if(report.length!==viewports.length||report.some(r=>r.errors.length||r.issues.length||r.sections!==5||r.stats!==3||r.pillars!==3||r.collaborations!==2||r.pillarItems!==17||r.collaborationItems!==10))process.exitCode=1;
+          })().catch(e=>{console.error(e);process.exit(1)});
+          JS
+      - name: Upload screenshots and test report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: services-preview
+          path: preview/
+          retention-days: 7
