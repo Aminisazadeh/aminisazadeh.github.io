@@ -129,9 +129,9 @@ const Service = () => {
           {/* Impact stats */}
           <section className="w-full mb-16 md:mb-20">
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-5">
-              <StatCard number="10+" label="Leadership & service roles" />
-              <StatCard number="20+" label="Peer-reviewed journals served" />
-              <StatCard number="2" label="Major institutional collaborations" />
+              <StatCard number="5" label="Documented leadership & outreach roles" />
+              <StatCard number="28" label="Documented journal & conference papers reviewed" />
+              <StatCard number="2" label="Featured institutional collaborations" />
             </div>
           </section>
 
@@ -145,7 +145,9 @@ const Service = () => {
                 items={[
                   "Judge — Texas Junior Academy of Science",
                   "Treasurer — ASHRAE Student Branch at Texas A&M University",
-                  "Team Lead — TAMU U-Challenge",
+                  "Team Lead — TAMU U-Challenge (winning graduate team)",
+                  "Team Lead — Gear Box Design Competition (winning undergraduate team, 2015)",
+                  "Team Lead — Tower Crane Competition (winning undergraduate team, 2014)",
                   "Contributed to student and professional engagement through academic and organizational service"
                 ]}
               />
@@ -155,8 +157,11 @@ const Service = () => {
                 accent="bg-gradient-to-r from-cyan-500 to-blue-500"
                 surface="from-cyan-50 via-white to-blue-50 dark:from-cyan-500/10 dark:via-white/5 dark:to-blue-500/10"
                 items={[
-                  "Reviewer — Scientific Reports (Nature Portfolio)",
-                  "Reviewer — Renewable and Sustainable Energy Reviews",
+                  "Reviewer — Scientific Reports (Nature Portfolio; 1 manuscript)",
+                  "Reviewer — Renewable and Sustainable Energy Reviews (15 manuscripts)",
+                  "Reviewer — International Journal of Hydrogen Energy (1 manuscript)",
+                  "Reviewer — Applied Catalysis A: General (2 manuscripts)",
+                  "Reviewer — Texas Power and Energy Conference (9 conference papers)",
                   "Contributed to scholarly quality assurance through manuscript evaluation",
                   "Engaged with emerging research across thermal systems, energy, and applied engineering science"
                 ]}
@@ -185,29 +190,31 @@ const Service = () => {
             <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
               <CollaborationCard
                 org="Purdue University"
-                role="Research Collaboration"
+                role="Research Collaboration | Apr. 2021 – Present"
                 location="Herrick Laboratories | West Lafayette, Indiana"
                 accent="bg-gradient-to-b from-pink-500 to-rose-500"
                 surface="from-pink-50 via-white to-rose-50 dark:from-pink-500/10 dark:via-white/5 dark:to-rose-500/10"
                 points={[
-                  "Worked on enhanced thermal management concepts for high-heat-flux electronics.",
-                  "Studied deformable-particle and bubble dynamics under Rayleigh collapse and pressure-wave interaction.",
-                  "Developed analytical and computational methods including PINN-based modeling and spherical-mode analysis.",
+                  "Developed two-phase micro/nanochannel hotspot cooling concepts for advanced electronics and semiconductor packaging.",
+                  "Applied physics-informed neural networks (PINNs) to thermal-fluid modeling using Python and Julia.",
+                  "Investigated asymmetric bubble collapse, jetting, interface dynamics, and rheology using FFT and wavelet-based analysis.",
+                  "Identified strain and stress amplification factors of 5.6× and 3.3×, respectively, in the investigated systems.",
                   "Contributed to data-center thermal management and energy-system research with peer-reviewed outputs."
                 ]}
               />
 
               <CollaborationCard
                 org="Lawrence Berkeley National Laboratory"
-                role="Research Collaboration"
+                role="Research Collaboration | Jan. 2021 – Apr. 2021"
                 location="Building Technology Department | Berkeley, California"
                 accent="bg-gradient-to-b from-cyan-500 to-blue-500"
                 surface="from-cyan-50 via-white to-blue-50 dark:from-cyan-500/10 dark:via-white/5 dark:to-blue-500/10"
                 points={[
-                  "Collaborated on machine-learning-based building energy modeling.",
-                  "Developed an ensemble regression framework for energy forecasting and performance modeling.",
-                  "Processed and modeled time-series data in Python for research-grade analysis.",
-                  "Delivered technical results in presentation format for institutional stakeholders."
+                  "Collaborated on machine learning and deep learning for building energy modeling.",
+                  "Developed ensemble prediction models for thermal and power loads using mission-critical facility data.",
+                  "Achieved a reported prediction accuracy of 99% on the evaluated data.",
+                  "Performed statistical analysis and time-series modeling using Python.",
+                  "Communicated technical findings through research presentations."
                 ]}
               />
             </div>
