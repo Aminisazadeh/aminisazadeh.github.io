@@ -151,7 +151,7 @@ const articles = () => {
     <>
       <Head>
         <title>Portfolio | Articles Page</title>
-        <meta name="description" content="Professional background of Amin Isazadeh, Ph.D. Candidate in Thermal Sciences." />
+        <meta name="description" content="Research publications and conference presentations by Amin Isazadeh, Ph.D., spanning electronics cooling, thermal management, multiscale multiphysics, and sustainable energy systems." />
       </Head>
 
       <TransitionEffect />
@@ -162,10 +162,10 @@ const articles = () => {
 
           <ul className="grid grid-cols-1 lg:grid-cols-2 gap-8 lg:gap-16 items-stretch">
             <FeaturedArticle
-              title="Flow Boiling Confinied by Reconfigurable Intelligent Surface (RIS) with ThermoMechanoSensing (TMS)"
+              title="Adaptive Microchannel Heat Sink for Enhanced Thermal Management Using ThermoMechanoSensing"
               summary="A research highlight on adaptive microchannel heat-sink design using ThermoMechanoSensing for enhanced thermal management of high-heat-flux electronics. This work reflects my ongoing focus on reconfigurable cooling architectures, thermo-fluid design, and next-generation electronics thermal control."
               time="Nov. 24-26, 2024 | APS DFD | 5 min read"
-              link="https://meetings.aps.org/Meeting/DFD24/Session/S01.86"
+              link="https://meetings-archive.aps.org/dfd/2024/s01/86/"
               img={art_h1}
             />
             <FeaturedArticle
@@ -195,7 +195,7 @@ const articles = () => {
               title="Algorithmic Spherical Mode Decomposition and Rheological Analysis of Nonlinear Interactions in Variable Density Deformable Particle Domains"
               publisher="Publisher: APS Division of Fluid Dynamics Meeting Abstracts"
               date="Nov. 10, 2024"
-              link="https://archive.aps.org/dfd/2024/a19/8/"
+              link="https://meetings-archive.aps.org/dfd/2024/a19/8/"
               img={art_2}
               abstract="This study investigates nonlinear interactions from pressure waves emitted during particle deformation in domains with variable particle density distributions. We propose a novel algorithm to generate irregular 3D shapes by combining spherical harmonic modes and decomposing them into dominant modes. The domain includes particles ranging from nanometers to millimeters. We examine the impact of centroid distance, initial shape, and material properties on interaction dynamics. Geometry and mesh generation are performed using GMSH, creating a structured quad mesh with smaller cell sizes near the particles to avoid mass diffusion. CFD modeling is conducted using the compressibleInterDyMFoam solver in OpenFOAM. The study includes rheological analysis via analytically derived equations and explores the use of physics-informed neural networks (PINNs) to predict dynamics of nonspherical deformable particles. Preliminary findings indicate smaller particle sizes correlate with increased equilibrium pressure, higher peak frequency, and smaller deformation. Factors such as particle size, perturbation amplitude, and fluid compressibility influence damping effects and bubble stability. Our results provide insights into pressure wave behavior in non-uniform particle distributions, advancing the understanding of wave-particle interactions in heterogeneous media with significant implications for fluid dynamics and material science."
             />
@@ -204,7 +204,7 @@ const articles = () => {
               title="Adaptive Microchannel Heat Sink for Enhanced Thermal Management Using ThermoMechanoSensing"
               publisher="Publisher: APS Division of Fluid Dynamics Meeting Abstracts"
               date="Nov. 5, 2024"
-              link="https://meetings.aps.org/Meeting/DFD24/Session/S01.86"
+              link="https://meetings-archive.aps.org/dfd/2024/s01/86/"
               img={art_3}
               abstract="This study introduces an adaptive microchannel heat sink designed to dynamically alter channel geometry, reducing thermal and flow resistances while ensuring uniform surface temperature. Our evolutionary smart adaptive amorphous microchannel heat sink employs ThermoMechanoSensing, a novel technique that leverages material deformation under thermal and mechanical stress for real-time optimization. Channels are equipped with temperature sensors along their length, allowing for dynamic adjustments that improve temperature uniformity and hotspot control. This deformation acts as a flow modulator and creates dynamic microstructures, such as micro-fins and micro-cavities, enhancing heat dissipation. Additionally, a memristor-based sensor system records thermal stress and pressure oscillations, generating precise thermal maps for optimization algorithms. Our research includes extensive literature reviews, numerical simulations, and a comparative analysis with state-of-the-art designs, aiming to optimize flow distribution and surface structure. This innovative approach promises significant advancements in thermal management for various applications."
             />
@@ -222,7 +222,7 @@ const articles = () => {
               title="Impact of Homogeneous Pressure Perturbation on the Dynamics of Bubble Collapse and Coalescence in a Single and Multi-Bubble Systems"
               publisher="Publisher: Bulletin of the American Physical Society"
               date="Nov. 20, 2023"
-              link="https://archive.aps.org/dfd/2023/t13/7/"
+              link="https://meetings-archive.aps.org/dfd/2023/t13/7/"
               img={art_5}
               abstract="The objective of this study is investigation of the influence of homogeneous pressure perturbation on rising bubble morphology by analyzing shear stress and strain effects at the bubble-liquid interface. A numerical model is developed using the finite volume method with a Dirichlet pressure-inlet boundary and side walls, capturing bubble dynamics qualitatively and quantitatively, and validated with RMSE <1% against experimental data containing optical diagnostics and quantitative measurements, ensuring accurate representation of key parameters like the morphology of the rising bubble and its local velocity during ascent. The numerical model uses approximately 10^{5} elements with a mesh size 0.0025 times the domain dimension, employs volume of fluid scheme for multiphase physics, and achieves stability through relaxation factors of 0.3 for pressure and 0.4 for momentum, along with a geometric reconstruction scheme for volume fraction discretization to capture sharp interfaces between the two phases. The study observed critical bubble behaviors, including deformation, breakup (re-entrant jet), and coalescence. Analysis of non-dimensional numbers (Atwood), compressibility, pressure perturbation strength, perturbation type (planar and radial), and bubble location reveals their individual and collective effects on bubble dynamics. The study offers valuable insights into the interplay between pressure perturbation and rising bubbles with a robust CFD model for multiphase physics."
             />
