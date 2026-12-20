@@ -2,7 +2,7 @@ name: Build homepage preview (no deployment)
 on:
   push:
     branches: [preview-homepage-dec-2026]
-    paths: ['src/pages/index.js', '.github/workflows/homepage-preview.yml']
+    paths: ['src/pages/index.js']
 permissions:
   contents: read
 jobs:
@@ -49,8 +49,16 @@ jobs:
               console.log(name+' headline lines: '+lineCount);
               await page.screenshot({path:'preview/'+name+'.png',fullPage:false});
               if (name === 'mobile') await hero.screenshot({path:'preview/mobile-intro.png'});
+              const electronics = page.getByRole('link', {name:/Advanced Electronics/});
+              const physics = page.getByRole('link', {name:/Physics Fundamentals/});
+              await electronics.getByText("Advanced semiconductor packaging, electronics cooling, and thermal-fluid optimization.", {exact:true}).waitFor({state:'visible'});
+              await physics.getByText("Multiscale physics spanning quantum, molecular, mesoscale, and continuum phenomena.", {exact:true}).waitFor({state:'visible'});
+              if ((await electronics.getAttribute('href')) !== '/projects#advanced-electronics') throw new Error('Advanced Electronics link changed');
+              if ((await physics.getAttribute('href')) !== '/projects#physics-fundamentals') throw new Error('Physics Fundamentals link changed');
+              await electronics.locator('..').screenshot({path:'preview/'+name+'-research-cards.png'});
               const widths = await page.evaluate(() => ({viewport: innerWidth,document: document.documentElement.scrollWidth}));
               console.log(name+': '+JSON.stringify(widths));
+              if(widths.document>widths.viewport+1) throw new Error('Horizontal overflow');
               await page.close();
             }
             await browser.close();
