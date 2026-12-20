@@ -29,7 +29,7 @@ jobs:
           const { chromium } = require('playwright');
           (async () => {
             const browser = await chromium.launch({headless:true});
-            for (const [name, width, height] of [['desktop',1440,900],['mobile',390,844]]) {
+            for (const [name, width, height] of [['wide-desktop',2560,1440],['desktop',1440,900],['tablet',768,1024],['mobile',390,844]]) {
               const page = await browser.newPage({viewport:{width,height},deviceScaleFactor:1,colorScheme:'light'});
               const response = await page.goto('http://127.0.0.1:4173/',{waitUntil:'networkidle'});
               if (!response || !response.ok()) throw new Error('Homepage request failed');
@@ -56,6 +56,25 @@ jobs:
               if ((await electronics.getAttribute('href')) !== '/projects#advanced-electronics') throw new Error('Advanced Electronics link changed');
               if ((await physics.getAttribute('href')) !== '/projects#physics-fundamentals') throw new Error('Physics Fundamentals link changed');
               await electronics.locator('..').screenshot({path:'preview/'+name+'-research-cards.png'});
+              const honors = page.locator('section').filter({has:page.getByRole('heading',{name:'Honors & Awards',exact:true})}).last();
+              const service = page.locator('section').filter({has:page.getByRole('heading',{name:'Leadership, Service & Collaborations',exact:true})}).last();
+              const heroBox = await hero.boundingBox();
+              const honorsBox = await honors.boundingBox();
+              const serviceBox = await service.boundingBox();
+              if(!heroBox || !honorsBox || !serviceBox) throw new Error('Missing homepage section');
+              for(const [label,box] of [['honors',honorsBox],['service',serviceBox]]) {
+                if(Math.abs(box.width-heroBox.width)>2 || Math.abs(box.x-heroBox.x)>2) throw new Error(label+' section width/alignment mismatch');
+              }
+              console.log(name+' aligned widths: '+JSON.stringify({hero:heroBox.width,honors:honorsBox.width,service:serviceBox.width,left:heroBox.x}));
+              for (const section of [honors,service]) {
+                for (const article of await section.locator('article').all()) {
+                  await article.scrollIntoViewIfNeeded();
+                  await page.waitForTimeout(600);
+                }
+              }
+              await honors.screenshot({path:'preview/'+name+'-honors.png'});
+              await service.screenshot({path:'preview/'+name+'-service.png'});
+              if(name==='wide-desktop' || name==='desktop') await page.screenshot({path:'preview/'+name+'-full-homepage.png',fullPage:true});
               const widths = await page.evaluate(() => ({viewport: innerWidth,document: document.documentElement.scrollWidth}));
               console.log(name+': '+JSON.stringify(widths));
               if(widths.document>widths.viewport+1) throw new Error('Horizontal overflow');
