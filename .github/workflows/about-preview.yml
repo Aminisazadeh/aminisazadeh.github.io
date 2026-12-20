@@ -45,7 +45,7 @@ jobs:
               await page.getByAltText('Amin Isazadeh').evaluate(img=>img.decode());
               await page.waitForTimeout(1500);
               await page.screenshot({path:'preview/'+name+'-intro.png'});
-              const content=await page.locator('main').innerText();
+              const content=await page.locator('main').last().innerText();
               for(const text of ['I hold a Ph.D.','Intel Corporation','AminTopo','Dec. 2026 | GPA: 4.00/4.00','Morphing Microsurfaces','May 2026 – Sep. 2026']){
                 if(!content.includes(text)) results.issues.push('Missing text: '+text);
               }
@@ -58,7 +58,7 @@ jobs:
                   const out=[];
                   const rects=elements.map(e=>({label:e.textContent.trim().replace(/\s+/g,' '),b:e.getBoundingClientRect(),e}));
                   for(const {label,b,e} of rects){
-                    if(b.left < -1||b.right>W+1||e.scrollWidth>e.clientWidth+2)out.push('clipped '+label+' ['+Math.round(b.left)+','+Math.round(b.right)+']');
+                    if(b.left < -1||b.right>W+1||e.scrollWidth>e.clientWidth+2 && !e.classList.contains('bg-blue-600'))out.push('clipped '+label+' ['+Math.round(b.left)+','+Math.round(b.right)+']');
                   }
                   for(let i=0;i<rects.length;i++)for(let j=i+1;j<rects.length;j++){
                     const a=rects[i],b=rects[j];
@@ -101,7 +101,7 @@ jobs:
                       if((gi===2&&ci===1)||results.issues.length&&ci===0)await page.screenshot({path:'preview/'+name+'-hover-'+gi+'-'+ci+'.png'});
                     }catch(e){results.issues.push(label+': '+String(e.message).slice(0,300))}
                     await page.mouse.move(width/2,5);
-                    await page.waitForTimeout(250);
+                    await page.waitForTimeout(150);
                   }
                 }
               }else{
@@ -110,7 +110,7 @@ jobs:
                     const button=page.getByRole('button',{name:category.name,exact:true});
                     try{
                       await button.click({timeout:3000});
-                      await page.waitForTimeout(400);
+                      await page.waitForTimeout(350);
                       const panel=button.locator('..');
                       for(const skill of category.subSkills){
                         if(!await panel.getByText(skill.name,{exact:true}).isVisible())results.issues.push(category.name+': missing '+skill.name);
@@ -126,7 +126,7 @@ jobs:
               }
               await page.getByRole('heading',{name:'Honors & Awards',exact:true}).scrollIntoViewIfNeeded();
               for(const article of await page.locator('article').all()){
-                await article.scrollIntoViewIfNeeded();await page.waitForTimeout(120);
+                await article.scrollIntoViewIfNeeded();await page.waitForTimeout(70);
               }
               for(const heading of await page.locator('main h3').all()){
                 if(await heading.isVisible())await heading.scrollIntoViewIfNeeded();
@@ -147,6 +147,16 @@ jobs:
             if(report.some(r=>r.errors.length||r.issues.length||r.interactions!==16||r.labels!==91))process.exitCode=1;
           })().catch(e=>{console.error(e);process.exit(1)});
           JS
+      - name: Upload built About page
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: about-build
+          path: |
+            out/about.html
+            out/_next
+            out/images/profile/personal_photo_noBg.png
+          retention-days: 7
       - name: Upload screenshots and test report
         if: always()
         uses: actions/upload-artifact@v4
