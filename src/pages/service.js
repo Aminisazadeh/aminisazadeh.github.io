@@ -12,9 +12,9 @@ const StatCard = ({ number, label }) => {
       whileInView={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.45 }}
       viewport={{ once: true }}
-      className="rounded-2xl border border-[rgb(var(--foreground-rgb))]/20 bg-white/5 dark:bg-white/5 backdrop-blur-md p-6 text-center shadow-xl"
+      className="rounded-2xl border border-[rgb(var(--foreground-rgb))]/20 bg-white/5 [.dark_&]:bg-white/5 backdrop-blur-md p-6 text-center shadow-xl"
     >
-      <div className="text-3xl sm:text-4xl lg:text-5xl font-bold text-pink-600">{number}</div>
+      <div className="text-3xl sm:text-4xl lg:text-5xl font-bold leading-tight text-pink-600">{number}</div>
       <div className="mt-2 text-sm sm:text-base font-medium opacity-80">{label}</div>
     </motion.div>
   )
@@ -40,7 +40,7 @@ const PillarCard = ({ title, accent, surface, items }) => {
           {items.map((item, index) => (
             <li
               key={index}
-              className="rounded-xl bg-white/60 dark:bg-white/5 px-4 py-4 shadow-sm text-center"
+              className="rounded-xl bg-white/60 [.dark_&]:bg-white/5 px-4 py-4 shadow-sm text-center"
             >
               {item}
             </li>
@@ -70,7 +70,7 @@ const CollaborationCard = ({ org, role, location, points, accent, surface }) => 
           {points.map((point, index) => (
             <li
               key={index}
-              className="rounded-xl bg-white/60 dark:bg-white/5 px-4 py-3 shadow-sm"
+              className="rounded-xl bg-white/60 [.dark_&]:bg-white/5 px-4 py-3 shadow-sm"
             >
               {point}
             </li>
@@ -114,7 +114,7 @@ const Service = () => {
               whileInView={{ opacity: 1, y: 0 }}
               transition={{ duration: 0.5 }}
               viewport={{ once: true }}
-              className="max-w-4xl mx-auto rounded-3xl border border-[rgb(var(--foreground-rgb))]/20 bg-white/5 dark:bg-white/5 backdrop-blur-md p-6 md:p-10 text-center shadow-2xl"
+              className="max-w-4xl mx-auto rounded-3xl border border-[rgb(var(--foreground-rgb))]/20 bg-white/5 [.dark_&]:bg-white/5 backdrop-blur-md p-6 md:p-10 text-center shadow-2xl"
             >
               <p className="text-sm sm:text-base md:text-lg leading-relaxed font-medium">
                 My academic profile extends beyond technical research into leadership,
@@ -141,7 +141,7 @@ const Service = () => {
               <PillarCard
                 title="Leadership & Service"
                 accent="bg-gradient-to-r from-pink-500 to-rose-500"
-                surface="from-pink-50 via-white to-rose-50 dark:from-pink-500/10 dark:via-white/5 dark:to-rose-500/10"
+                surface="from-pink-50 via-white to-rose-50 [.dark_&]:from-pink-500/10 [.dark_&]:via-white/5 [.dark_&]:to-rose-500/10"
                 items={[
                   "Judge — Texas Junior Academy of Science",
                   "Treasurer — ASHRAE Student Branch at Texas A&M University",
@@ -155,7 +155,7 @@ const Service = () => {
               <PillarCard
                 title="Peer Review & Academic Service"
                 accent="bg-gradient-to-r from-cyan-500 to-blue-500"
-                surface="from-cyan-50 via-white to-blue-50 dark:from-cyan-500/10 dark:via-white/5 dark:to-blue-500/10"
+                surface="from-cyan-50 via-white to-blue-50 [.dark_&]:from-cyan-500/10 [.dark_&]:via-white/5 [.dark_&]:to-blue-500/10"
                 items={[
                   "Reviewer — Scientific Reports (Nature Portfolio; 1 manuscript)",
                   "Reviewer — Renewable and Sustainable Energy Reviews (15 manuscripts)",
@@ -170,7 +170,7 @@ const Service = () => {
               <PillarCard
                 title="Collaborations"
                 accent="bg-gradient-to-r from-violet-500 to-indigo-500"
-                surface="from-violet-50 via-white to-indigo-50 dark:from-violet-500/10 dark:via-white/5 dark:to-indigo-500/10"
+                surface="from-violet-50 via-white to-indigo-50 [.dark_&]:from-violet-500/10 [.dark_&]:via-white/5 [.dark_&]:to-indigo-500/10"
                 items={[
                   "Research collaboration with Purdue University",
                   "Research collaboration with Lawrence Berkeley National Laboratory",
@@ -193,7 +193,7 @@ const Service = () => {
                 role="Research Collaboration | Apr. 2021 – Present"
                 location="Herrick Laboratories | West Lafayette, Indiana"
                 accent="bg-gradient-to-b from-pink-500 to-rose-500"
-                surface="from-pink-50 via-white to-rose-50 dark:from-pink-500/10 dark:via-white/5 dark:to-rose-500/10"
+                surface="from-pink-50 via-white to-rose-50 [.dark_&]:from-pink-500/10 [.dark_&]:via-white/5 [.dark_&]:to-rose-500/10"
                 points={[
                   "Developed two-phase micro/nanochannel hotspot cooling concepts for advanced electronics and semiconductor packaging.",
                   "Applied physics-informed neural networks (PINNs) to thermal-fluid modeling using Python and Julia.",
@@ -208,7 +208,7 @@ const Service = () => {
                 role="Research Collaboration | Jan. 2021 – Apr. 2021"
                 location="Building Technology Department | Berkeley, California"
                 accent="bg-gradient-to-b from-cyan-500 to-blue-500"
-                surface="from-cyan-50 via-white to-blue-50 dark:from-cyan-500/10 dark:via-white/5 dark:to-blue-500/10"
+                surface="from-cyan-50 via-white to-blue-50 [.dark_&]:from-cyan-500/10 [.dark_&]:via-white/5 [.dark_&]:to-blue-500/10"
                 points={[
                   "Collaborated on machine learning and deep learning for building energy modeling.",
                   "Developed ensemble prediction models for thermal and power loads using mission-critical facility data.",
