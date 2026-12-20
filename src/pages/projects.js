@@ -267,14 +267,15 @@ const projects = () => {
                 title="Energy and Sustainability"
                 img={proj_2}
                 summary={[
-                  "Continuous Commissioning (CCx) of healthcare and large-scale thermal systems.",
-                  "Central Plant Optimization for energy-cost reduction.",
-                  "Commercial Building Energy Modeling and Optimization.",
-                  "Machine-Learning-Based Building Energy Modeling.",
-                  "Performance Deficiency Detection in healthcare facilities.",
-                  "Legacy Air-Cooled Data Center Thermal Management.",
-                  "Datacom Facility Energy Metrics and Reduction Strategies.",
-                  "Thermal Management of Mission-Critical Environments."
+                  "Continuous Commissioning (CCx) and performance deficiency detection in healthcare and large-scale thermal systems.",
+                  "Data center commissioning in San Jose: field testing, thermal validation, and rack-to-central-plant thermal analysis.",
+                  "HVAC and central plant optimization for energy and operating-cost reduction, with 21% lower energy use intensity (EUI) and 30–70% energy savings reported for the data center commissioning work.",
+                  "Commercial building energy modeling, system optimization, and performance assessment.",
+                  "Machine learning and deep learning for thermal and power load prediction in mission-critical facilities.",
+                  "Air-cooled and liquid-cooled data center thermal management, airflow containment, and rack-to-facility cooling.",
+                  "Multiscale cooling strategies, including heat pipes and vapor chambers for efficient heat transport.",
+                  "Datacom facility performance metrics (PUE, WUE, CUE, and EUI) and sustainable energy-reduction strategies.",
+                  "Thermal management and energy efficiency of mission-critical environments."
                 ]}
                 tools={[
                   "EES",
