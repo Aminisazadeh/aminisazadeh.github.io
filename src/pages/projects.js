@@ -200,7 +200,7 @@ const projects = () => {
   return (
     <>
       <Head>
-        <title>Amin Isazadeh | Projects Page</title>
+        <title>Amin Isazadeh | Projects</title>
         <meta name="description" content="Research portfolio of Amin Isazadeh covering semiconductor packaging, thermal management, multiscale multiphysics, energy systems, and artificial intelligence." />
       </Head>
 

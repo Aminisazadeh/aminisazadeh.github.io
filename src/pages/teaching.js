@@ -58,7 +58,7 @@ const Teaching = () => {
   return (
     <>
       <Head>
-        <title>Portfolio | Teaching & Mentorship</title>
+        <title>Amin Isazadeh | Teaching & Mentorship</title>
         <meta
           name="description"
           content="Teaching and mentorship experience of Amin Isazadeh in thermodynamics, heat transfer, and engineering education."

@@ -85,7 +85,7 @@ const Service = () => {
   return (
     <>
       <Head>
-        <title>Portfolio | Leadership, Service & Collaborations</title>
+        <title>Amin Isazadeh | Leadership, Service & Collaborations</title>
         <meta
           name="description"
           content="Leadership, academic service, peer-review activities, and research collaborations of Amin Isazadeh."

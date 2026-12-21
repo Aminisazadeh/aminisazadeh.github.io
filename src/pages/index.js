@@ -15,7 +15,7 @@ export default function Home() {
   return (
     <>
       <Head>
-        <title>Portfolio | Home</title>
+        <title>Amin Isazadeh | Home</title>
         <meta name="description" content="Research and Engineering Portfolio" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>

@@ -33,7 +33,7 @@ export default function LennardJonesFluid() {
   return (
     <>
       <Head>
-        <title>Binary Lennard–Jones Fluid | Portfolio</title>
+        <title>Amin Isazadeh | Binary Lennard–Jones Fluid</title>
         <meta
           name="description"
           content="Project detail page for a binary Lennard–Jones fluid study in LAMMPS, covering system definition, relaxation, molecular dynamics, ensemble behavior, mixing, and dense-phase demixing."

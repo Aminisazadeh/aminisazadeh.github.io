@@ -41,7 +41,7 @@ const About = () => {
   return (
     <>
       <Head>
-        <title>Portfolio | About Page</title>
+        <title>Amin Isazadeh | About</title>
         <meta
           name="description"
           content="Professional background of Amin Isazadeh, Ph.D. in Mechanical Engineering, specializing in multiscale physics, advanced semiconductor packaging, thermal-fluid sciences, and computational engineering."

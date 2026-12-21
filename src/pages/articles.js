@@ -150,7 +150,7 @@ const articles = () => {
   return (
     <>
       <Head>
-        <title>Portfolio | Articles Page</title>
+        <title>Amin Isazadeh | Articles</title>
         <meta name="description" content="Research publications and conference presentations by Amin Isazadeh, Ph.D., spanning electronics cooling, thermal management, multiscale multiphysics, and sustainable energy systems." />
       </Head>
 
