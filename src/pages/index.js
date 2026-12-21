@@ -16,7 +16,7 @@ export default function Home() {
     <>
       <Head>
         <title>Amin Isazadeh | Home</title>
-        <meta name="description" content="Research and Engineering Portfolio" />
+        <meta name="description" content="Amin Isazadeh, Ph.D. | Mechanical engineering research in semiconductor packaging, electronics cooling, multiscale physics, and computational modeling." />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
       </Head>
       <TransitionEffect />
@@ -27,10 +27,11 @@ export default function Home() {
             alt="Artistic Profile Photo"
             width={500}
             height={500}
+            className="md:max-lg:w-2/5 md:max-lg:h-auto md:max-lg:shrink-0"
             priority
           />
           
-          <div className="flex flex-col items-center md:items-start text-center md:text-left">
+          <div className="flex flex-col items-center md:items-start text-center md:text-left md:max-lg:flex-1 md:max-lg:min-w-0">
             <div>
               <h1 className="text-3xl sm:text-4xl xl:text-5xl font-bold leading-tight mb-1">
                 Amin Isazadeh, Ph.D.
