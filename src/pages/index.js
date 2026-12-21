@@ -18,7 +18,6 @@ export default function Home() {
         <title>Portfolio | Home</title>
         <meta name="description" content="Research and Engineering Portfolio" />
         <meta name="viewport" content="width=device-width, initial-scale=1" />
-        <link rel="icon" href="/favicon.ico" />
       </Head>
       <TransitionEffect />
       <main className={styles.main}>
