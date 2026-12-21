@@ -52,7 +52,7 @@ export default function Home() {
                 border-2 border-solid border-[rgb(var(--foreground-rgb))] 
                 transition-all duration-300'
               >
-                Resume <LinkArrow className="w-6 ml-2 fill-current"/>
+                LinkedIn <LinkArrow className="w-6 ml-2 fill-current"/>
               </Link>
               <Link
                 href="mailto:amin.isazadeh@tamu.edu" 

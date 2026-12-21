@@ -53,9 +53,10 @@ const MobileNavLink = ({ href, title, onClick }) => {
 const HamburgerMenu = ({ isOpen, toggle }) => {
   return (
     <button
-      className="flex flex-col justify-center items-center md:hidden w-10 h-10 z-50 bg-transparent border-none outline-none appearance-none"
+      className="flex flex-col justify-center items-center xl:hidden w-10 h-10 z-50 bg-transparent border-none outline-none appearance-none"
       onClick={toggle}
       aria-label="Toggle navigation menu"
+      aria-expanded={isOpen}
       type="button"
     >
       <span
@@ -89,11 +90,11 @@ export default function NavBar() {
         <div className="grid grid-cols-3 items-center">
           {/* Left */}
           <div className="flex items-center justify-start">
-            <div className="md:hidden">
+            <div className="xl:hidden">
               <HamburgerMenu isOpen={isOpen} toggle={handleToggle} />
             </div>
 
-            <nav className="hidden md:flex items-center gap-4 lg:gap-6">
+            <nav className="hidden xl:flex items-center gap-4 lg:gap-6">
               <CustomLink href="/" title="Home" />
               <CustomLink href="/about" title="About" />
               <CustomLink href="/projects" title="Projects" />
@@ -110,7 +111,7 @@ export default function NavBar() {
 
           {/* Right */}
           <div className="flex items-center justify-end gap-4 md:gap-5">
-            <nav className="hidden md:flex items-center gap-4 md:gap-5">
+            <nav className="hidden xl:flex items-center gap-4 md:gap-5">
               <motion.a
                 href="https://scholar.google.com/citations?user=uwHOZTkAAAAJ&hl=en/"
                 target="_blank"
@@ -134,7 +135,7 @@ export default function NavBar() {
               </motion.a>
 
               <motion.a
-                href="https://github.com/"
+                href="https://github.com/Aminisazadeh"
                 target="_blank"
                 rel="noreferrer"
                 className="w-6 text-[rgb(var(--foreground-rgb))]"
@@ -157,7 +158,7 @@ export default function NavBar() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -12 }}
             transition={{ duration: 0.22 }}
-            className="md:hidden absolute top-full left-0 w-full bg-[rgb(var(--background-start-rgb))] border-b border-zinc-300 dark:border-zinc-700 shadow-lg"
+            className="xl:hidden absolute top-full left-0 w-full bg-[rgb(var(--background-start-rgb))] border-b border-zinc-300 dark:border-zinc-700 shadow-lg"
           >
             <div className="flex flex-col items-center gap-6 py-6">
               <MobileNavLink href="/" title="Home" onClick={closeMenu} />
@@ -191,7 +192,7 @@ export default function NavBar() {
                 </motion.a>
 
                 <motion.a
-                  href="https://github.com/"
+                  href="https://github.com/Aminisazadeh"
                   target="_blank"
                   rel="noreferrer"
                   className="w-6 text-[rgb(var(--foreground-rgb))]"

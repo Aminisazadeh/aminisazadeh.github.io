@@ -15,6 +15,11 @@ import TransitionEffect from "@/components/TransitionEffect"
 
 const FramerImage = motion(Image);
 
+// Only link project artwork and titles when a real destination exists.
+const ProjectLink = ({ href, className, children, ...props }) => href
+  ? <Link href={href} className={className} {...props}>{children}</Link>
+  : <div className={className.replace('cursor-pointer', '').replace('hover:underline', '')}>{children}</div>;
+
 const FeaturedProject = ({ type, title, summary, tools, img, link, github }) => {
   return (
     <motion.article
@@ -22,14 +27,14 @@ const FeaturedProject = ({ type, title, summary, tools, img, link, github }) => 
       whileInView={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: "easeInOut" }}
       viewport={{ once: true }}
-      className="w-full flex flex-col lg:flex-row items-center justify-between rounded-3xl border border-solid bg-linear-to-br from-blue-300 via-cyan-300 to-indigo-300 shadow-2xl p-6 lg:p-12 text-black [.dark_&]:border-white"
+      className="w-full flex flex-col xl:flex-row items-center justify-between rounded-3xl border border-solid bg-linear-to-br from-blue-300 via-cyan-300 to-indigo-300 shadow-2xl p-6 xl:p-12 text-black [.dark_&]:border-white"
     >
-      <Link
+      <ProjectLink
         href={link}
         // target="_blank"
-        className="w-full lg:w-1/2 cursor-pointer overflow-hidden rounded-lg"
+        className="w-full min-w-0 xl:w-1/2 cursor-pointer overflow-hidden rounded-lg"
       >
-        <div className="relative w-full h-80 lg:h-140 rounded-lg bg-black/5">
+        <div className="relative w-full h-80 xl:h-140 rounded-lg bg-black/5">
           <FramerImage
             src={img}
             alt={title}
@@ -39,21 +44,21 @@ const FeaturedProject = ({ type, title, summary, tools, img, link, github }) => 
             whileHover={{scale:1.05}} transition={{duration:0.2}}
           />
         </div>
-      </Link>
+      </ProjectLink>
 
-      <div className="w-full lg:w-1/2 flex flex-col items-center lg:items-start justify-between mt-6 lg:mt-0 lg:pl-6 text-center lg:text-left">
+      <div className="w-full min-w-0 xl:w-1/2 flex flex-col items-center xl:items-start justify-between mt-6 xl:mt-0 xl:pl-6 text-center xl:text-left">
         <span className="text-pink-700 font-medium text-xl xs:text-base [.dark_&]:text-pink-900">
           {type}
         </span>
 
-        <Link href={link} target="_blank" className="hover:underline underline-offset-2">
-          <h2 className="my-2 w-full text-3xl lg:text-4xl font-bold text-black">
+        <ProjectLink href={link} target="_blank" className="hover:underline underline-offset-2">
+          <h2 className="my-2 w-full break-words text-3xl xl:text-4xl font-bold text-black">
             {title}
           </h2>
-        </Link>
+        </ProjectLink>
 
         {Array.isArray(summary) ? (
-          <ul className="my-2 list-disc list-inside font-medium text-black sm:text-sm text-left mx-auto w-fit lg:w-full lg:mx-0">
+          <ul className="my-2 list-disc list-inside font-medium text-black sm:text-sm text-left mx-auto w-fit xl:w-full xl:mx-0">
             {summary.map((item, index) => (
               <li key={index} className="mb-1">
                 {item}
@@ -72,7 +77,7 @@ const FeaturedProject = ({ type, title, summary, tools, img, link, github }) => 
               Tools Used
             </h3>
 
-            <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
+            <div className="flex flex-wrap gap-2 justify-center xl:justify-start">
               {tools.map((tool, index) => (
                 <span
                   key={index}
@@ -85,19 +90,19 @@ const FeaturedProject = ({ type, title, summary, tools, img, link, github }) => 
           </div>
         )}
 
-        <div className="mt-2 flex items-center justify-center lg:justify-start">
-          <Link href={github} target="_blank" className="w-10 text-black">
+        {(github || link) && <div className="mt-2 flex items-center justify-center xl:justify-start">
+          {github && <Link href={github} target="_blank" aria-label="Project GitHub repository" className="w-10 text-black">
             <GithubIcon />
-          </Link>
+          </Link>}
 
-          <Link
+          {link && <Link
             href={link}
             // target="_blank"
             className="ml-4 rounded-lg text-black p-2 px-6 text-lg font-semibold border-2 border-solid border-[rgb(var(--foreground-rgb))] [.dark_&]:border-black"
           >
             Visit Project
-          </Link>
-        </div>
+          </Link>}
+        </div>}
       </div>
     </motion.article>
   )
@@ -110,21 +115,21 @@ const FeaturedProject_reverse = ({ type, title, summary, tools, img, link, githu
       whileInView={{ y: 0, opacity: 1 }}
       transition={{ duration: 0.5, ease: "easeInOut" }}
       viewport={{ once: true }}
-      className="w-full flex flex-col-reverse lg:flex-row items-center justify-between rounded-3xl border border-solid bg-linear-to-br from-red-300 via-pink-300 to-rose-300 shadow-2xl p-6 lg:p-12 text-black [.dark_&]:border-white"
+      className="w-full flex flex-col-reverse xl:flex-row items-center justify-between rounded-3xl border border-solid bg-linear-to-br from-red-300 via-pink-300 to-rose-300 shadow-2xl p-6 xl:p-12 text-black [.dark_&]:border-white"
     >
-      <div className="w-full lg:w-1/2 flex flex-col items-center lg:items-start justify-between mt-6 lg:mt-0 lg:pr-6 text-center lg:text-left">
+      <div className="w-full min-w-0 xl:w-1/2 flex flex-col items-center xl:items-start justify-between mt-6 xl:mt-0 xl:pr-6 text-center xl:text-left">
         <span className="text-pink-700 font-medium text-xl xs:text-base [.dark_&]:text-pink-900">
           {type}
         </span>
 
-        <Link href={link} target="_blank" className="hover:underline underline-offset-2">
-          <h2 className="my-2 w-full text-3xl lg:text-4xl font-bold text-black">
+        <ProjectLink href={link} target="_blank" className="hover:underline underline-offset-2">
+          <h2 className="my-2 w-full break-words text-3xl xl:text-4xl font-bold text-black">
             {title}
           </h2>
-        </Link>
+        </ProjectLink>
 
         {Array.isArray(summary) ? (
-          <ul className="my-2 list-disc list-inside font-medium text-black sm:text-sm text-left mx-auto w-fit lg:w-full lg:mx-0">
+          <ul className="my-2 list-disc list-inside font-medium text-black sm:text-sm text-left mx-auto w-fit xl:w-full xl:mx-0">
             {summary.map((item, index) => (
               <li key={index} className="mb-1">
                 {item}
@@ -143,7 +148,7 @@ const FeaturedProject_reverse = ({ type, title, summary, tools, img, link, githu
               Tools Used
             </h3>
 
-            <div className="flex flex-wrap gap-2 justify-center lg:justify-start">
+            <div className="flex flex-wrap gap-2 justify-center xl:justify-start">
               {tools.map((tool, index) => (
                 <span
                   key={index}
@@ -156,27 +161,27 @@ const FeaturedProject_reverse = ({ type, title, summary, tools, img, link, githu
           </div>
         )}
 
-        <div className="mt-2 flex items-center justify-center lg:justify-start">
-          <Link href={github} target="_blank" className="w-10 text-black">
+        {(github || link) && <div className="mt-2 flex items-center justify-center xl:justify-start">
+          {github && <Link href={github} target="_blank" aria-label="Project GitHub repository" className="w-10 text-black">
             <GithubIcon />
-          </Link>
+          </Link>}
 
-          <Link
+          {link && <Link
             href={link}
             target="_blank"
             className="ml-4 rounded-lg text-black p-2 px-6 text-lg font-semibold border-2 border-solid border-[rgb(var(--foreground-rgb))] [.dark_&]:border-black"
           >
             Visit Project
-          </Link>
-        </div>
+          </Link>}
+        </div>}
       </div>
 
-      <Link
+      <ProjectLink
         href={link}
         target="_blank"
-        className="w-full lg:w-1/2 cursor-pointer overflow-hidden rounded-lg"
+        className="w-full min-w-0 xl:w-1/2 cursor-pointer overflow-hidden rounded-lg"
       >
-        <div className="relative w-full h-80 lg:h-160 rounded-lg bg-black/5">
+        <div className="relative w-full h-80 xl:h-160 rounded-lg bg-black/5">
           <FramerImage
             src={img}
             alt={title}
@@ -185,7 +190,7 @@ const FeaturedProject_reverse = ({ type, title, summary, tools, img, link, githu
             whileHover={{scale:1.05}} transition={{duration:0.2}}
           />
         </div>
-      </Link>
+      </ProjectLink>
     </motion.article>
   )
 }
@@ -196,7 +201,7 @@ const projects = () => {
     <>
       <Head>
         <title>Amin Isazadeh | Projects Page</title>
-        <meta name="description" content="Portfolio of Amin Isazadeh focusing on thermal management and RIS." />
+        <meta name="description" content="Research portfolio of Amin Isazadeh covering semiconductor packaging, thermal management, multiscale multiphysics, energy systems, and artificial intelligence." />
       </Head>
 
       <TransitionEffect />
@@ -205,7 +210,7 @@ const projects = () => {
         <Layout className="pt-16 sm:px-8 xs:px-4">
           <AnimatedText text="Insight Transcends Innovation!" className='text-4xl md:text-6xl mb-16 dark:text-light text-center' />
 
-          <div className="grid grid-cols-12 gap-y-16 lg:gap-24">
+          <div className="grid grid-cols-12 gap-y-16 xl:gap-24">
             <div id="advanced-electronics" className="col-span-12">
               <FeaturedProject
                 title="Advanced Electronics & Semiconductor Packaging"
@@ -256,8 +261,6 @@ const projects = () => {
                   "HPC",
                   "Git/GitHub"
                 ]}
-                link="/"
-                github="/"
                 type="Research Division"
               />
             </div>
@@ -294,8 +297,6 @@ const projects = () => {
                   "Git/GitHub",
                   "HPC"
                 ]}
-                link="/"
-                github="/"
                 type="Research Division"
               />
             </div>
@@ -352,7 +353,6 @@ const projects = () => {
                   "ParaView"
                 ]}
                 link="/projects_details/lennard_jones_fluid"
-                github="/"
                 type="Research Division"
               />
             </div>
@@ -397,8 +397,6 @@ const projects = () => {
                   "C++",
                   "Shell/Bash"
                 ]}
-                link="/"
-                github="/"
                 type="Research Division"
               />
             </div>

@@ -78,7 +78,7 @@ const Article = ({ img, title, publisher, date, link, abstract }) => {
           )}
         </div>
 
-        <span className='text-pink-300 font-semibold sm:pl-4 shrink-0 whitespace-nowrap self-start'>
+        <span className='text-pink-800 [.dark_&]:text-pink-300 font-semibold sm:pl-4 shrink-0 whitespace-nowrap self-start'>
           {date}
         </span>
       </div>
@@ -93,7 +93,7 @@ const Article = ({ img, title, publisher, date, link, abstract }) => {
           </button>
 
           {isOpen && (
-            <div className='mt-4 rounded-lg border border-dark/20 bg-white/60 p-4 text-sm leading-relaxed text-dark/80'>
+            <div className='mt-4 rounded-lg border border-dark/20 bg-[rgba(var(--foreground-rgb),0.06)] p-4 text-sm leading-relaxed text-[rgb(var(--foreground-rgb))]'>
               {abstract}
             </div>
           )}
@@ -140,7 +140,7 @@ const FeaturedArticle = ({ img, title, time, summary, link }) => {
 
         <p className='text-sm mb-4 flex-1'>{summary}</p>
 
-        <span className='text-pink-300 font-semibold'>{time}</span>
+        <span className='text-pink-800 [.dark_&]:text-pink-300 font-semibold'>{time}</span>
       </div>
     </motion.li>
   )
