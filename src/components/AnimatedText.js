@@ -29,10 +29,11 @@ const singleWord = {
     }
 }
 
-const AnimatedText = ({text, className=""}) => {
+const AnimatedText = ({text, className="", as="h1"}) => {
+  const Heading = as === "h2" ? motion.h2 : motion.h1
   return (
     <div className='w-full mx-auto py-2 flex items-center justify-center text-center overflow-hidden'>
-        <motion.h1 
+        <Heading
             className={`inline-block w-full font-bold capitalize ${className}`} 
             variants={quote} 
             initial="initial" 
@@ -44,7 +45,7 @@ const AnimatedText = ({text, className=""}) => {
                     {word}&nbsp; 
                 </motion.span>)
             }
-        </motion.h1>
+        </Heading>
     </div>
   )
 }

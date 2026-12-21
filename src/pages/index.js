@@ -32,7 +32,10 @@ export default function Home() {
           
           <div className="flex flex-col items-center md:items-start text-center md:text-left">
             <div>
-              <AnimatedText text="Bridging Physics with Intelligent Design" className='text-3xl'/>
+              <h1 className="text-3xl sm:text-4xl xl:text-5xl font-bold leading-tight mb-1">
+                Amin Isazadeh, Ph.D.
+              </h1>
+              <AnimatedText as="h2" text="Bridging Physics with Intelligent Design" className='text-xl sm:text-2xl md:text-left'/>
               <div className="w-full h-[4px] bg-zinc-600 mb-6 opacity-50"></div>
             </div>
 
