@@ -12,9 +12,13 @@ const Details = ({position, company, companylink, time, address, work}) => {
             <motion.div initial={{y:50}} whileInView={{y:0}} transition={{duration:0.5, type:"spring"}}>
                 <h3 className='capitalize font-bold text-lg sm:text-xl md:text-2xl text-[rgb(var(--foreground-rgb))]'> 
                     {position}&nbsp;
-                    <a href={companylink} target='_blank' rel='noreferrer' className='!text-pink-600 capitalize'>
-                        {company ? `@${company}` : ""}
-                    </a>
+                    {companylink ? (
+                        <a href={companylink} target='_blank' rel='noreferrer' className='!text-pink-600 capitalize'>
+                            {company ? `@${company}` : ""}
+                        </a>
+                    ) : (
+                        <span className='!text-pink-600 capitalize'>{company ? `@${company}` : ""}</span>
+                    )}
                 </h3>
                 <span className='capitalize font-medium text-sm sm:text-base text-[rgb(var(--foreground-rgb))]/75'>
                     {time} | {address}
@@ -65,7 +69,6 @@ const Experiences = () => {
                     <Details 
                         position="Independent Scientific Software Developer" 
                         company="AminTopo"
-                        companylink="https://github.com/Aminisazadeh/AminTopo"
                         time="2026" 
                         address="Independent Research & Development"
                         work={`Problem: Balancing heat-transfer performance and hydraulic pressure drop through optimal heat-sink architectures.
@@ -140,7 +143,6 @@ const Experiences = () => {
                     <Details 
                         position="Electronics Cooling Design (Technical Project)" 
                         company="ANSYS Icepak"
-                        companylink="#"
                         time="2022 – Present" 
                         address="Technical Project"
                         work={`Problem: Optimizing fan placement and heat sink architecture for RF amplifier enclosures under buoyancy constraints.
@@ -153,7 +155,6 @@ const Experiences = () => {
                     <Details 
                         position="Quantum Algorithm Development (Academic Project)" 
                         company="Qiskit"
-                        companylink="#"
                         time="Jan. 2023 – May 2023" 
                         address="Texas A&M University"
                         work={`Problem: Exploring quantum algorithms for graph and network flow problems.
@@ -165,7 +166,6 @@ const Experiences = () => {
                     <Details 
                         position="Deep Learning (Academic Project)" 
                         company="Python / Google Colab"
-                        companylink="#"
                         time="Jan. 2020 – Jul. 2020" 
                         address="Texas A&M University"
                         work={`Problem: Robustly recognizing dynamic hand gestures from video frames in real time.
